@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#173F35"/><stop offset="100%" stop-color="#286B54"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E4C580"/><stop offset="100%" stop-color="#C6A15B"/></linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#g1)"/>
+  <path d="M0 330 Q320 290 640 330 L640 420 L0 420 Z" fill="#102B24"/>
+  <!-- Gayo Kerawang Motif Border -->
+  <path d="M40 42 L600 42 M40 378 L600 378" stroke="#C6A15B" stroke-width="2" stroke-dasharray="10 6"/>
+  <!-- Synchronized Saman Dancers Row -->
+  <g transform="translate(85, 130)">
+    <!-- Dancer 1 -->
+    <g transform="translate(0, 12)">
+      <circle cx="45" cy="40" r="20" fill="#E7C496"/>
+      <rect x="25" y="20" width="40" height="12" rx="4" fill="#A65C45"/>
+      <path d="M12 135 L20 68 L70 68 L78 135 Z" fill="#1B1F1E" stroke="#C6A15B" stroke-width="2"/>
+      <path d="M22 82 L68 82 M20 98 L70 98" stroke="#A65C45" stroke-width="4"/>
+      <path d="M20 75 L-8 42 M70 75 L96 42" stroke="#E7C496" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <!-- Dancer 2 -->
+    <g transform="translate(95, -6)">
+      <circle cx="45" cy="40" r="20" fill="#E7C496"/>
+      <rect x="25" y="20" width="40" height="12" rx="4" fill="#C6A15B"/>
+      <path d="M12 153 L20 68 L70 68 L78 153 Z" fill="#A65C45" stroke="#E4C580" stroke-width="2"/>
+      <path d="M22 85 L68 85 M20 102 L70 102" stroke="#173F35" stroke-width="4"/>
+      <path d="M20 75 L-6 105 M70 75 L96 105" stroke="#E7C496" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <!-- Dancer 3 (Center Syekh) -->
+    <g transform="translate(190, 12)">
+      <circle cx="45" cy="40" r="21" fill="#E7C496"/>
+      <rect x="24" y="19" width="42" height="13" rx="4" fill="#A65C45"/>
+      <path d="M10 135 L19 68 L71 68 L80 135 Z" fill="#1B1F1E" stroke="#E4C580" stroke-width="2.5"/>
+      <path d="M22 82 L68 82 M20 98 L70 98" stroke="#C6A15B" stroke-width="4"/>
+      <path d="M19 75 L-8 40 M71 75 L98 40" stroke="#E7C496" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <!-- Dancer 4 -->
+    <g transform="translate(285, -6)">
+      <circle cx="45" cy="40" r="20" fill="#E7C496"/>
+      <rect x="25" y="20" width="40" height="12" rx="4" fill="#C6A15B"/>
+      <path d="M12 153 L20 68 L70 68 L78 153 Z" fill="#A65C45" stroke="#E4C580" stroke-width="2"/>
+      <path d="M22 85 L68 85 M20 102 L70 102" stroke="#173F35" stroke-width="4"/>
+      <path d="M20 75 L-6 105 M70 75 L96 105" stroke="#E7C496" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <!-- Dancer 5 -->
+    <g transform="translate(380, 12)">
+      <circle cx="45" cy="40" r="20" fill="#E7C496"/>
+      <rect x="25" y="20" width="40" height="12" rx="4" fill="#A65C45"/>
+      <path d="M12 135 L20 68 L70 68 L78 135 Z" fill="#1B1F1E" stroke="#C6A15B" stroke-width="2"/>
+      <path d="M22 82 L68 82 M20 98 L70 98" stroke="#A65C45" stroke-width="4"/>
+      <path d="M20 75 L-8 42 M70 75 L96 42" stroke="#E7C496" stroke-width="9" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="320" y="352" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#F7F3E9" font-weight="bold">TARI SAMAN GAYO LUES</text>
+  <text x="320" y="372" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#E4C580" letter-spacing="2">WARISAN BUDAYA TAKBENDA • ACEH</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#286B54"/>
+  <!-- Bamboo Frame -->
+  <g transform="translate(175, 65)">
+    <rect x="20" y="20" width="12" height="230" rx="5" fill="#E4C580"/>
+    <rect x="135" y="20" width="12" height="230" rx="5" fill="#E4C580"/>
+    <rect x="250" y="20" width="12" height="230" rx="5" fill="#E4C580"/>
+    <rect x="10" y="45" width="265" height="10" rx="4" fill="#C6A15B"/>
+    <rect x="10" y="220" width="265" height="12" rx="4" fill="#C6A15B"/>
+    <!-- Resonator Tubes -->
+    <path d="M58 65 L86 45 L86 220 L58 220 Z" fill="#F7F3E9" stroke="#173F35" stroke-width="2"/>
+    <path d="M172 95 L200 75 L200 220 L172 220 Z" fill="#F7F3E9" stroke="#173F35" stroke-width="2"/>
+  </g>
+  <text x="320" y="355" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#F7F3E9" font-weight="bold">ANGKLUNG BAMBU SUNDA</text>
+  <text x="320" y="378" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#E4C580" letter-spacing="2">ALAT MUSIK TRADISIONAL • JAWA BARAT</text>
+</svg>
