@@ -2,7 +2,7 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HeritageCommons — Melestarikan Warisan, Memberdayakan Komunitas</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,15 +36,26 @@
 
   <style type="text/tailwindcss">
     @layer base {
+      html, body {
+        max-width: 100%;
+        overflow-x: clip;
+      }
       body {
         @apply font-sans bg-cream text-[#1A2924] dark:bg-[#0D1E19] dark:text-[#F2EFE7] leading-relaxed antialiased;
+        font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1rem);
       }
       h1, h2, h3, h4, .brand-title {
         @apply font-serif;
       }
+      img, svg, canvas, video {
+        max-width: 100%;
+      }
+      section[id^="view-"] {
+        scroll-margin-top: 84px;
+      }
     }
 
-    /* State & Layout Bridge (menjaga ID & class HTML tetap utuh) */
+    /* State & Layout Bridge */
     .hidden { display: none !important; }
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeIn 0.25s ease; }
@@ -53,32 +64,37 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .container-wide { @apply max-w-[1280px] mx-auto px-5; }
-    .section-pad { @apply py-16; }
+    .container-wide { @apply w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8; }
+    .section-pad { @apply py-10 sm:py-14 lg:py-16; }
     .section-alt { @apply bg-[#EFE9DA] dark:bg-[#132923]; }
 
-    /* Navbar & Workspace Mode */
-    .site-header { @apply sticky top-0 z-[1000] bg-forest/95 backdrop-blur border-b-[1.5px] border-gold text-white; }
-    .navbar-inner { @apply max-w-[1280px] mx-auto px-5 h-[76px] flex items-center justify-between gap-3; }
-    .brand-logo-link { @apply flex items-center gap-3 shrink-0; }
-    .brand-logo-img { @apply h-11 w-auto rounded-full; }
-    .brand-title { @apply block text-lg font-extrabold text-goldLight leading-tight; }
-    .brand-subtitle { @apply block text-[0.7rem] text-cream/80 tracking-wide; }
+    /* Navbar Mengikuti Guliran (Sticky + Scrolled State) & Workspace Mode */
+    .site-header {
+      @apply sticky top-0 z-[1050] w-full bg-forest/95 dark:bg-[#0D211B]/95 backdrop-blur-md border-b-[1.5px] border-gold text-white transition-all duration-200;
+    }
+    .site-header.is-scrolled {
+      @apply bg-forest/98 dark:bg-[#0A1A15]/98 shadow-lg border-gold/80;
+    }
+    .navbar-inner { @apply w-full max-w-[1280px] mx-auto px-3.5 sm:px-6 h-[66px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-3; }
+    .brand-logo-link { @apply flex items-center gap-2.5 shrink-0 min-w-0; }
+    .brand-logo-img { @apply h-9 sm:h-11 w-auto rounded-full shrink-0; }
+    .brand-title { @apply block text-base sm:text-lg font-extrabold text-goldLight leading-tight truncate; }
+    .brand-subtitle { @apply hidden sm:block text-[0.7rem] text-cream/80 tracking-wide; }
 
-    .nav-links { @apply flex items-center gap-1.5; }
+    .nav-links { @apply hidden lg:flex items-center gap-1 xl:gap-1.5; }
     body.in-workspace .nav-links { @apply hidden; }
     body.in-workspace .global-search-wrap { @apply hidden; }
 
     .nav-link {
-      @apply px-3 py-2 rounded-lg text-sm font-medium text-cream/90 hover:text-goldLight hover:bg-gold/15 transition;
+      @apply px-3 py-2 rounded-lg text-sm font-medium text-cream/90 hover:text-goldLight hover:bg-gold/15 transition whitespace-nowrap;
     }
     .nav-link.active { @apply text-goldLight font-bold bg-gold/20; }
 
     .workspace-header-badge {
-      @apply inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold/20 border border-gold text-goldLight;
+      @apply inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[0.7rem] sm:text-xs font-bold bg-gold/20 border border-gold text-goldLight truncate max-w-[170px] sm:max-w-none;
     }
 
-    .global-search-wrap { @apply relative flex-1 max-w-[270px]; }
+    .global-search-wrap { @apply hidden xl:block relative flex-1 max-w-[260px]; }
     .global-search-input {
       @apply w-full py-2 px-3.5 rounded-full border border-gold/40 bg-white/10 text-white placeholder:text-cream/70 text-[0.85rem] focus:outline-none focus:bg-white focus:text-[#1A2924];
     }
@@ -89,95 +105,105 @@
       @apply px-4 py-2.5 flex justify-between items-center gap-2 cursor-pointer border-b border-black/5 dark:border-white/10 hover:bg-cream dark:hover:bg-white/5;
     }
 
-    .header-actions { @apply flex items-center gap-2 shrink-0; }
-    .lang-switcher { @apply inline-flex items-center bg-black/20 border border-gold/35 rounded-full p-0.5; }
-    .lang-btn { @apply border-0 bg-transparent text-cream/80 text-xs font-bold px-2.5 py-1 rounded-full cursor-pointer transition; }
+    .header-actions { @apply flex items-center gap-1.5 sm:gap-2 shrink-0; }
+    .lang-switcher { @apply hidden sm:inline-flex items-center bg-black/20 border border-gold/35 rounded-full p-0.5; }
+    .lang-btn { @apply border-0 bg-transparent text-cream/80 text-xs font-bold px-2 sm:px-2.5 py-1 rounded-full cursor-pointer transition; }
     .lang-btn.active { @apply bg-gold text-forest; }
 
     .icon-btn {
-      @apply relative w-9 h-9 rounded-full border border-gold/40 bg-white/10 text-goldLight inline-flex items-center justify-center cursor-pointer hover:bg-gold/25 transition;
+      @apply relative w-9 h-9 rounded-full border border-gold/40 bg-white/10 text-goldLight inline-flex items-center justify-center cursor-pointer hover:bg-gold/25 transition shrink-0;
     }
     .notif-badge {
       @apply absolute -top-1 -right-1 bg-terracotta text-white text-[0.65rem] font-bold min-w-[17px] h-[17px] rounded-full inline-flex items-center justify-center px-1;
     }
     .notification-panel {
-      @apply fixed top-[82px] right-5 w-[340px] max-w-[calc(100vw-2rem)] bg-white dark:bg-[#162E27] text-[#1A2924] dark:text-[#F2EFE7] border border-gold rounded-xl shadow-2xl z-[1150] overflow-hidden;
+      @apply fixed top-[70px] sm:top-[80px] right-3 sm:right-5 left-3 sm:left-auto sm:w-[340px] bg-white dark:bg-[#162E27] text-[#1A2924] dark:text-[#F2EFE7] border border-gold rounded-xl shadow-2xl z-[1150] overflow-hidden;
     }
     .notif-header { @apply px-4 py-3 bg-forest text-white flex justify-between items-center text-[0.9rem]; }
-    .notif-list { @apply max-h-[320px] overflow-y-auto; }
+    .notif-list { @apply max-h-[300px] overflow-y-auto; }
     .notif-item { @apply px-4 py-3 border-b border-black/10 dark:border-white/10 text-[0.83rem]; }
     .notif-item.unread { @apply bg-gold/15 border-l-[3px] border-l-gold; }
     .notif-item small { @apply block opacity-70 text-[0.73rem] mt-1; }
 
-    .hamburger-btn { @apply hidden flex-col gap-[5px] bg-transparent border-0 cursor-pointer p-1.5; }
-    .hamburger-btn span { @apply block w-6 h-[2.5px] bg-goldLight rounded; }
+    .hamburger-btn { @apply flex lg:hidden flex-col justify-center items-center w-9 h-9 gap-[4.5px] bg-white/10 border border-gold/35 rounded-lg cursor-pointer p-1.5 shrink-0; }
+    .hamburger-btn span { @apply block w-5 h-[2px] bg-goldLight rounded; }
+
+    /* Mobile & Tablet Navigation Drawer */
+    .mobile-drawer-extras { @apply flex lg:hidden flex-col gap-3 pt-3 mt-2 border-t border-gold/25; }
 
     /* Buttons */
     .btn {
-      @apply inline-flex items-center justify-center gap-2 font-semibold text-[0.92rem] px-5 py-2.5 rounded-lg border border-transparent cursor-pointer transition hover:-translate-y-0.5;
+      @apply inline-flex items-center justify-center gap-2 font-semibold text-[0.88rem] sm:text-[0.92rem] px-4 sm:px-5 py-2.5 rounded-lg border border-transparent cursor-pointer transition hover:-translate-y-0.5 text-center;
     }
-    .btn-sm { @apply px-3.5 py-1.5 text-[0.82rem]; }
+    .btn-sm { @apply px-3 sm:px-3.5 py-1.5 text-[0.8rem] sm:text-[0.82rem]; }
     .btn-primary { @apply bg-heritage text-white hover:bg-[#1F5643]; }
-    .btn-primary-sm { @apply bg-heritage text-white px-3.5 py-1.5 text-[0.82rem] rounded-lg font-semibold hover:bg-[#1F5643] transition; }
+    .btn-primary-sm { @apply bg-heritage text-white px-3.5 py-1.5 text-[0.82rem] rounded-lg font-semibold hover:bg-[#1F5643] transition inline-flex items-center justify-center; }
     .btn-gold { @apply bg-gold text-forest font-bold hover:bg-goldLight; }
-    .btn-gold-sm { @apply bg-gold text-forest font-bold px-3.5 py-1.5 text-[0.82rem] rounded-lg hover:bg-goldLight transition; }
-    .btn-danger-sm { @apply bg-terracotta text-white font-semibold px-3.5 py-1.5 text-[0.82rem] rounded-lg hover:opacity-90 transition; }
+    .btn-gold-sm { @apply bg-gold text-forest font-bold px-3.5 py-1.5 text-[0.82rem] rounded-lg hover:bg-goldLight transition inline-flex items-center justify-center; }
+    .btn-danger-sm { @apply bg-terracotta text-white font-semibold px-3.5 py-1.5 text-[0.82rem] rounded-lg hover:opacity-90 transition inline-flex items-center justify-center; }
     .btn-outline { @apply bg-transparent text-white border-gold/70 hover:bg-gold/15; }
-    .btn-outline-sm { @apply bg-transparent border border-black/20 dark:border-white/25 px-3 py-1.5 text-[0.8rem] rounded-lg font-semibold hover:border-heritage transition; }
+    .btn-outline-sm { @apply bg-transparent border border-black/20 dark:border-white/25 px-3 py-1.5 text-[0.8rem] rounded-lg font-semibold hover:border-heritage transition inline-flex items-center justify-center; }
     .ws-btn-dark-text { @apply text-[#1A2924] dark:text-[#F2EFE7]; }
     .btn-block { @apply w-full; }
     .link-btn { @apply bg-transparent border-0 text-goldLight underline cursor-pointer text-[0.8rem]; }
 
     /* Hero */
     .hero-section {
-      @apply relative py-16 text-white overflow-hidden;
+      @apply relative py-10 sm:py-14 lg:py-16 text-white overflow-hidden;
       background: linear-gradient(125deg, rgba(16, 46, 38, 0.94), rgba(23, 63, 53, 0.88)),
                   url("https://www.museum.acehprov.go.id/media/2026.10/all21_fix1.jpg") center/cover no-repeat;
     }
-    .hero-grid { @apply grid grid-cols-1 lg:grid-cols-[1.15fr_0.95fr] gap-10 items-center; }
+    .hero-grid { @apply grid grid-cols-1 lg:grid-cols-[1.15fr_0.95fr] gap-7 sm:gap-10 items-center; }
     .eyebrow-badge {
-      @apply inline-block bg-gold/20 border border-gold/50 text-goldLight px-3.5 py-1 rounded-full text-xs font-bold tracking-wide mb-4;
+      @apply inline-block bg-gold/20 border border-gold/50 text-goldLight px-3 py-1 rounded-full text-[0.72rem] sm:text-xs font-bold tracking-wide mb-3.5;
     }
-    .hero-title { @apply text-3xl sm:text-5xl font-extrabold text-white leading-[1.18] mb-4; }
-    .hero-subtitle { @apply text-base sm:text-[1.05rem] text-cream/90 mb-7 max-w-[600px]; }
-    .hero-cta-group { @apply flex gap-3.5 flex-wrap mb-7; }
-    .hero-pillars { @apply grid grid-cols-1 sm:grid-cols-3 gap-3; }
-    .hero-pillar-card { @apply bg-black/25 border border-gold/30 rounded-xl p-3.5; }
-    .hero-pillar-card strong { @apply block text-goldLight text-[0.88rem] mb-0.5; }
-    .hero-pillar-card span { @apply text-[0.78rem] text-cream/80; }
-    .hero-visual-card { @apply bg-black/30 border border-gold/40 rounded-2xl p-3.5 shadow-2xl; }
-    .hero-visual-img { @apply w-full h-[340px] object-cover rounded-xl; }
-    .hero-visual-caption { @apply pt-3 px-1 flex flex-col gap-0.5; }
-    .hero-visual-caption strong { @apply text-goldLight text-[0.95rem]; }
-    .hero-visual-caption span { @apply text-xs text-cream/80; }
+    .hero-title {
+      font-size: clamp(1.65rem, 1.2rem + 2.2vw, 3rem);
+      @apply font-extrabold text-white leading-[1.2] mb-3.5 sm:mb-4;
+    }
+    .hero-subtitle { @apply text-sm sm:text-base lg:text-[1.05rem] text-cream/90 mb-6 sm:mb-7 max-w-[600px]; }
+    .hero-cta-group { @apply flex flex-col sm:flex-row gap-3 sm:gap-3.5 mb-6 sm:mb-7; }
+    .hero-cta-group .btn { @apply w-full sm:w-auto; }
+    .hero-pillars { @apply grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3; }
+    .hero-pillar-card { @apply bg-black/25 border border-gold/30 rounded-xl p-3 sm:p-3.5; }
+    .hero-pillar-card strong { @apply block text-goldLight text-[0.85rem] sm:text-[0.88rem] mb-0.5; }
+    .hero-pillar-card span { @apply text-[0.76rem] sm:text-[0.78rem] text-cream/80; }
+    .hero-visual-card { @apply bg-black/30 border border-gold/40 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl; }
+    .hero-visual-img { @apply w-full h-[210px] sm:h-[290px] lg:h-[340px] object-cover rounded-xl; }
+    .hero-visual-caption { @apply pt-2.5 sm:pt-3 px-1 flex flex-col gap-0.5; }
+    .hero-visual-caption strong { @apply text-goldLight text-[0.9rem] sm:text-[0.95rem]; }
+    .hero-visual-caption span { @apply text-[0.74rem] sm:text-xs text-cream/80; }
 
     /* Section Headers & Cards */
-    .section-header { @apply text-center max-w-[740px] mx-auto mb-10; }
+    .section-header { @apply text-center max-w-[740px] mx-auto mb-7 sm:mb-10; }
     .section-header.left-aligned { @apply text-left mx-0; }
-    .section-tag { @apply inline-block text-xs font-extrabold uppercase tracking-widest text-terracotta dark:text-goldLight mb-1.5; }
-    .section-header h2 { @apply text-2xl sm:text-4xl font-bold mb-2.5; }
-    .section-header p { @apply text-[#4F625B] dark:text-[#B9C8C2] text-[0.98rem]; }
+    .section-tag { @apply inline-block text-[0.72rem] sm:text-xs font-extrabold uppercase tracking-widest text-terracotta dark:text-goldLight mb-1.5; }
+    .section-header h2 {
+      font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.25rem);
+      @apply font-bold mb-2 sm:mb-2.5 leading-snug;
+    }
+    .section-header p { @apply text-[#4F625B] dark:text-[#B9C8C2] text-sm sm:text-[0.98rem]; }
 
-    .stats-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5; }
+    .stats-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5; }
     .stat-card {
-      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-t-4 border-t-gold rounded-2xl p-6 shadow-sm;
+      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-t-4 border-t-gold rounded-2xl p-5 sm:p-6 shadow-sm;
     }
-    .stat-number { @apply text-3xl sm:text-4xl font-extrabold font-serif text-heritage dark:text-goldLight leading-none mb-2; }
-    .stat-title { @apply font-bold text-base mb-1.5; }
-    .stat-card p { @apply text-[0.86rem] text-[#4F625B] dark:text-[#B9C8C2]; }
-    .stats-footnote { @apply mt-5 text-[0.82rem] text-[#4F625B] dark:text-[#B9C8C2] italic; }
+    .stat-number { @apply text-2xl sm:text-3xl lg:text-4xl font-extrabold font-serif text-heritage dark:text-goldLight leading-none mb-2; }
+    .stat-title { @apply font-bold text-[0.95rem] sm:text-base mb-1.5; }
+    .stat-card p { @apply text-[0.84rem] sm:text-[0.86rem] text-[#4F625B] dark:text-[#B9C8C2]; }
+    .stats-footnote { @apply mt-5 text-[0.78rem] sm:text-[0.82rem] text-[#4F625B] dark:text-[#B9C8C2] italic; }
 
-    .problems-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5; }
+    .problems-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5; }
     .problem-card {
-      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-l-4 border-l-terracotta rounded-2xl p-6 shadow-sm;
+      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-l-4 border-l-terracotta rounded-2xl p-5 sm:p-6 shadow-sm;
     }
-    .problem-card h3 { @apply text-lg font-bold mb-2; }
-    .problem-card p { @apply text-[0.9rem] text-[#4F625B] dark:text-[#B9C8C2]; }
+    .problem-card h3 { @apply text-base sm:text-lg font-bold mb-2; }
+    .problem-card p { @apply text-[0.86rem] sm:text-[0.9rem] text-[#4F625B] dark:text-[#B9C8C2]; }
 
     /* Governance Flowchart */
-    .flowchart-container { @apply flex flex-col items-center gap-3 max-w-[980px] mx-auto; }
+    .flowchart-container { @apply flex flex-col items-center gap-2.5 sm:gap-3 max-w-[980px] mx-auto; }
     .flow-step-card {
-      @apply w-full max-w-[680px] bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-l-[5px] border-l-heritage rounded-2xl p-5 shadow-sm;
+      @apply w-full max-w-[680px] bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 border-l-[5px] border-l-heritage rounded-2xl p-4 sm:p-5 shadow-sm;
     }
     .flow-step-card.highlight-repo {
       @apply bg-forest text-white border-gold border-l-[5px] border-l-goldLight;
@@ -187,46 +213,51 @@
       @apply bg-gradient-to-br from-forest to-heritage text-white border-2 border-goldLight;
     }
     .flow-step-card.final-goal p { @apply text-cream/90; }
-    .flow-step-num { @apply inline-block text-[0.72rem] font-extrabold uppercase tracking-wider text-heritage dark:text-goldLight bg-heritage/10 dark:bg-gold/15 px-2.5 py-0.5 rounded-full mb-1.5; }
+    .flow-step-num { @apply inline-block text-[0.7rem] sm:text-[0.72rem] font-extrabold uppercase tracking-wider text-heritage dark:text-goldLight bg-heritage/10 dark:bg-gold/15 px-2.5 py-0.5 rounded-full mb-1.5; }
     .flow-step-card.highlight-repo .flow-step-num,
     .flow-step-card.final-goal .flow-step-num { @apply bg-gold/25 text-goldLight; }
-    .flow-step-card h3 { @apply text-lg font-bold mb-1; }
-    .flow-step-card p { @apply text-[0.88rem] text-[#4F625B] dark:text-[#B9C8C2]; }
-    .flow-connector-down { @apply text-xl font-bold text-gold leading-none select-none; }
+    .flow-step-card h3 { @apply text-base sm:text-lg font-bold mb-1; }
+    .flow-step-card p { @apply text-[0.84rem] sm:text-[0.88rem] text-[#4F625B] dark:text-[#B9C8C2]; }
+    .flow-connector-down { @apply text-lg sm:text-xl font-bold text-gold leading-none select-none; }
 
-    .flow-branches { @apply w-full grid grid-cols-1 md:grid-cols-2 gap-5 items-start; }
+    .flow-branches { @apply w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-start; }
     .flow-branch-col {
-      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-sm;
+      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5 sm:gap-3 shadow-sm;
     }
-    .branch-badge { @apply text-xs font-extrabold px-3 py-1 rounded-full self-start; }
+    .branch-badge { @apply text-[0.72rem] sm:text-xs font-extrabold px-3 py-1 rounded-full self-start; }
     .branch-badge.edu { @apply bg-heritage/15 text-heritage dark:text-goldLight; }
     .branch-badge.util { @apply bg-gold/25 text-[#6B4E16] dark:text-goldLight; }
-    .flow-mini-card { @apply bg-cream dark:bg-[#0D1E19] border border-black/10 dark:border-white/10 rounded-xl p-3.5; }
-    .flow-mini-card h4 { @apply text-[0.95rem] font-bold mb-0.5; }
-    .flow-mini-card p { @apply text-[0.82rem] text-[#4F625B] dark:text-[#B9C8C2]; }
+    .flow-mini-card { @apply bg-cream dark:bg-[#0D1E19] border border-black/10 dark:border-white/10 rounded-xl p-3 sm:p-3.5; }
+    .flow-mini-card h4 { @apply text-[0.9rem] sm:text-[0.95rem] font-bold mb-0.5; }
+    .flow-mini-card p { @apply text-[0.8rem] sm:text-[0.82rem] text-[#4F625B] dark:text-[#B9C8C2]; }
     .flow-arrow-sm { @apply text-center text-gold font-bold text-sm; }
 
-    /* Category Pills & Heritage Grid */
-    .category-pills-bar { @apply flex flex-wrap justify-center gap-2 mb-7; }
+    /* Category Pills */
+    .category-pills-bar {
+      @apply flex items-center justify-start sm:justify-center gap-2 mb-6 sm:mb-7 overflow-x-auto pb-1.5 sm:pb-0 sm:flex-wrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .category-pills-bar::-webkit-scrollbar { display: none; }
     .cat-pill {
-      @apply px-4 py-2 rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-sm font-semibold cursor-pointer transition hover:border-gold;
+      @apply px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-xs sm:text-sm font-semibold cursor-pointer transition hover:border-gold whitespace-nowrap shrink-0;
     }
     .cat-pill.active { @apply bg-forest text-goldLight border-forest; }
 
-    .heritage-grid { @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6; }
+    .heritage-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6; }
     .heritage-card {
       @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm flex flex-col transition hover:-translate-y-1 hover:shadow-lg;
     }
-    .card-thumb-wrap { @apply relative h-[210px] overflow-hidden bg-[#EFE9DA] dark:bg-[#132923]; }
+    .card-thumb-wrap { @apply relative h-[185px] sm:h-[210px] overflow-hidden bg-[#EFE9DA] dark:bg-[#132923]; }
     .card-thumb { @apply w-full h-full object-cover transition duration-300 hover:scale-105; }
-    .card-badges-top { @apply absolute top-3 left-3 right-3 flex justify-between gap-1.5 flex-wrap; }
-    .card-body { @apply p-5 flex-1 flex flex-col; }
+    .card-badges-top { @apply absolute top-2.5 left-2.5 right-2.5 flex justify-between gap-1.5 flex-wrap; }
+    .card-body { @apply p-4 sm:p-5 flex-1 flex flex-col; }
     .card-region { @apply text-xs font-bold text-terracotta dark:text-goldLight mb-1; }
-    .card-title { @apply text-xl font-bold mb-2; }
-    .card-desc { @apply text-[0.88rem] text-[#4F625B] dark:text-[#B9C8C2] mb-4 flex-1; }
+    .card-title { @apply text-lg sm:text-xl font-bold mb-2; }
+    .card-desc { @apply text-[0.85rem] sm:text-[0.88rem] text-[#4F625B] dark:text-[#B9C8C2] mb-4 flex-1; }
     .card-footer-row { @apply flex justify-between items-center gap-2 pt-3 border-t border-black/10 dark:border-white/10; }
 
-    .badge { @apply inline-block text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full; }
+    .badge { @apply inline-block text-[0.68rem] sm:text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full; }
     .badge-cat { @apply bg-heritage/15 text-heritage dark:bg-heritage/30 dark:text-goldLight; }
     .badge-verified { @apply bg-emerald-700/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300; }
     .badge-pending { @apply bg-amber-500/20 text-amber-900 dark:text-amber-300; }
@@ -237,172 +268,200 @@
     .badge-access-community { @apply bg-forest/15 text-forest dark:bg-gold/20 dark:text-goldLight; }
 
     .bookmark-btn {
-      @apply w-9 h-9 rounded-lg border border-black/15 dark:border-white/20 bg-transparent text-lg inline-flex items-center justify-center cursor-pointer transition hover:border-gold;
+      @apply w-9 h-9 rounded-lg border border-black/15 dark:border-white/20 bg-transparent text-lg inline-flex items-center justify-center cursor-pointer transition hover:border-gold shrink-0;
     }
     .bookmark-btn.saved { @apply bg-gold/20 border-gold text-[#8C6719] dark:text-goldLight; }
 
     /* CTA Banner */
-    .cta-banner-section { @apply py-16 bg-gradient-to-br from-forest to-heritage text-white; }
-    .cta-banner-inner { @apply flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left; }
-    .cta-banner-inner h2 { @apply text-2xl sm:text-3xl font-bold text-white mb-1.5; }
-    .cta-banner-inner p { @apply text-cream/90 max-w-[600px]; }
-    .cta-banner-actions { @apply flex gap-3 flex-wrap justify-center; }
+    .cta-banner-section { @apply py-10 sm:py-14 lg:py-16 bg-gradient-to-br from-forest to-heritage text-white; }
+    .cta-banner-inner { @apply flex flex-col md:flex-row justify-between items-center gap-5 sm:gap-6 text-center md:text-left; }
+    .cta-banner-inner h2 { @apply text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-1.5; }
+    .cta-banner-inner p { @apply text-sm sm:text-base text-cream/90 max-w-[600px]; }
+    .cta-banner-actions { @apply flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto justify-center; }
 
-    /* Catalog, Map, Forms, Subtabs, Learning, About & Workspace */
-    .page-top-banner { @apply py-11 bg-[#EFE9DA] dark:bg-[#132923] border-b border-black/10 dark:border-white/10; }
-    .page-top-banner h1 { @apply text-3xl sm:text-4xl font-bold mb-2; }
-    .page-top-banner p { @apply text-[#4F625B] dark:text-[#B9C8C2] max-w-[740px]; }
+    /* Catalog, Interactive Google Map, Forms, Subtabs, Learning, About & Workspace */
+    .page-top-banner { @apply py-8 sm:py-11 bg-[#EFE9DA] dark:bg-[#132923] border-b border-black/10 dark:border-white/10; }
+    .page-top-banner h1 {
+      font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.35rem);
+      @apply font-bold mb-2 leading-tight;
+    }
+    .page-top-banner p { @apply text-sm sm:text-base text-[#4F625B] dark:text-[#B9C8C2] max-w-[740px]; }
 
     .filter-toolbar {
-      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-4 shadow-sm;
+      @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5 mb-4 shadow-sm;
     }
     .filter-group label { @apply block text-xs font-bold mb-1 text-[#4F625B] dark:text-[#B9C8C2]; }
     .filter-group input, .filter-group select {
       @apply w-full px-3 py-2 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm;
     }
-    .catalog-actions-bar { @apply flex justify-between items-center gap-3 flex-wrap mb-6; }
+    .catalog-actions-bar { @apply flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 sm:mb-6; }
 
-    .map-card { @apply mt-12 bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-6 shadow-sm; }
-    .map-header-row { @apply flex justify-between items-start gap-3 flex-wrap mb-4; }
-    .map-legend { @apply flex gap-4 text-xs; }
-    .map-canvas-box { @apply relative rounded-xl overflow-hidden border border-gold/50; }
-    .map-pins-overlay { @apply absolute inset-0; }
-    .map-pin-btn {
-      @apply absolute -translate-x-1/2 -translate-y-1/2 bg-forest text-goldLight border-[1.5px] border-gold rounded-full px-2.5 py-0.5 text-xs font-bold cursor-pointer shadow-md whitespace-nowrap hover:bg-gold hover:text-forest transition;
+    /* Real-time Google Maps Heritage Explorer */
+    .map-card { @apply mt-8 sm:mt-12 bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-6 shadow-sm; }
+    .map-header-row { @apply flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4; }
+    .map-controls-bar { @apply flex flex-wrap items-center gap-2 w-full lg:w-auto; }
+    .map-gps-status {
+      @apply flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 mb-3.5 rounded-xl bg-cream dark:bg-[#0D1E19] border border-black/10 dark:border-white/10 text-xs sm:text-sm;
+    }
+    .gps-pulse-dot {
+      @apply inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse;
+    }
+    .map-canvas-box { @apply relative rounded-xl overflow-hidden border border-gold/60 bg-[#E8E2D2] dark:bg-[#0D1E19]; }
+    .google-map-viewport { @apply w-full h-[360px] sm:h-[440px] lg:h-[500px] block; }
+    .map-quick-pills {
+      @apply flex items-center gap-2 overflow-x-auto pt-3 mt-3 border-t border-black/10 dark:border-white/10;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .map-quick-pills::-webkit-scrollbar { display: none; }
+    .map-loc-chip {
+      @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 hover:border-gold hover:bg-gold/15 transition;
     }
 
-    .form-layout-grid { @apply grid grid-cols-1 lg:grid-cols-[1.55fr_0.85fr] gap-7 items-start; }
-    .card-panel { @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-6 shadow-sm; }
-    .form-section-title { @apply text-lg font-bold text-heritage dark:text-goldLight pb-2 border-b border-black/10 dark:border-white/10 my-4 first:mt-0; }
-    .form-grid-2 { @apply grid grid-cols-1 sm:grid-cols-2 gap-4; }
-    .form-grid-3 { @apply grid grid-cols-1 sm:grid-cols-3 gap-4; }
+    .form-layout-grid { @apply grid grid-cols-1 lg:grid-cols-[1.55fr_0.85fr] gap-6 sm:gap-7 items-start; }
+    .card-panel { @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-6 shadow-sm; }
+    .form-section-title { @apply text-base sm:text-lg font-bold text-heritage dark:text-goldLight pb-2 border-b border-black/10 dark:border-white/10 my-4 first:mt-0; }
+    .form-grid-2 { @apply grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4; }
+    .form-grid-3 { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4; }
     .form-field { @apply mb-3.5; }
-    .form-field label { @apply block text-[0.85rem] font-bold mb-1; }
+    .form-field label { @apply block text-[0.83rem] sm:text-[0.85rem] font-bold mb-1; }
     .form-field input, .form-field select, .form-field textarea {
-      @apply w-full px-3.5 py-2.5 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm focus:outline-none focus:border-heritage;
+      @apply w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm focus:outline-none focus:border-heritage;
     }
     .field-error { @apply block text-terracotta text-xs min-h-[1rem] mt-1; }
-    .consent-box { @apply bg-gold/15 border border-gold/50 rounded-xl p-4 my-4; }
-    .checkbox-label { @apply flex items-start gap-2.5 cursor-pointer text-[0.88rem]; }
+    .consent-box { @apply bg-gold/15 border border-gold/50 rounded-xl p-3.5 sm:p-4 my-4; }
+    .checkbox-label { @apply flex items-start gap-2.5 cursor-pointer text-[0.84rem] sm:text-[0.88rem]; }
     .checkbox-label input[type="checkbox"] { @apply mt-1 w-4 h-4 accent-forest shrink-0; }
-    .form-actions-row { @apply flex justify-end gap-3 flex-wrap; }
-    .side-info-stack, .stack-col { @apply flex flex-col gap-6; }
+    .form-actions-row { @apply flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3; }
+    .form-actions-row .btn { @apply w-full sm:w-auto; }
+    .side-info-stack, .stack-col { @apply flex flex-col gap-5 sm:gap-6; }
     .info-card-accent { @apply border-t-4 border-t-gold; }
-    .check-list { @apply mt-3 space-y-2.5 text-sm; }
+    .check-list { @apply mt-3 space-y-2.5 text-[0.85rem] sm:text-sm; }
     .check-list li { @apply pl-5 relative; }
     .check-list li::before { content: "✓"; @apply absolute left-0 text-heritage dark:text-goldLight font-extrabold; }
 
-    .subtabs-bar { @apply flex gap-2 flex-wrap mb-7 border-b-2 border-black/10 dark:border-white/10 pb-3; }
-    .subtab-btn { @apply px-5 py-2.5 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-sm font-semibold cursor-pointer transition; }
+    .subtabs-bar {
+      @apply flex gap-2 mb-6 sm:mb-7 border-b-2 border-black/10 dark:border-white/10 pb-3 overflow-x-auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .subtabs-bar::-webkit-scrollbar { display: none; }
+    .subtab-btn { @apply px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-xs sm:text-sm font-semibold cursor-pointer transition whitespace-nowrap shrink-0; }
     .subtab-btn.active { @apply bg-forest text-goldLight border-forest; }
     .subtab-panel { @apply hidden; }
     .subtab-panel.active { @apply block; }
 
     .role-notice-banner {
-      @apply bg-white dark:bg-[#162E27] border-l-4 border-l-gold p-4 rounded-xl mb-6 flex justify-between items-center gap-4 flex-wrap shadow-sm text-sm;
+      @apply bg-white dark:bg-[#162E27] border-l-4 border-l-gold p-3.5 sm:p-4 rounded-xl mb-5 sm:mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 shadow-sm text-xs sm:text-sm;
     }
-    .kpi-row-4 { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6; }
-    .kpi-box { @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-xl p-5 shadow-sm; }
-    .kpi-box span { @apply text-xs text-[#4F625B] dark:text-[#B9C8C2]; }
-    .kpi-box strong { @apply block font-serif text-3xl text-heritage dark:text-goldLight mt-1; }
+    .kpi-row-4 { @apply grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6; }
+    .kpi-box { @apply bg-white dark:bg-[#162E27] border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-5 shadow-sm; }
+    .kpi-box span { @apply text-[0.72rem] sm:text-xs text-[#4F625B] dark:text-[#B9C8C2] block; }
+    .kpi-box strong { @apply block font-serif text-2xl sm:text-3xl text-heritage dark:text-goldLight mt-1; }
 
-    .panel-header-flex { @apply flex justify-between items-center gap-4 mb-5 flex-wrap; }
-    .verif-cards-stack { @apply flex flex-col gap-4; }
+    .panel-header-flex { @apply flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-5; }
+    .verif-cards-stack { @apply flex flex-col gap-3.5 sm:gap-4; }
     .verif-item-card {
-      @apply border border-black/10 dark:border-white/10 rounded-xl p-5 bg-cream dark:bg-[#0D1E19] flex justify-between items-start gap-4 flex-wrap;
+      @apply border border-black/10 dark:border-white/10 rounded-xl p-4 sm:p-5 bg-cream dark:bg-[#0D1E19] flex flex-col lg:flex-row justify-between items-start gap-3.5 sm:gap-4;
     }
-    .verif-actions { @apply flex gap-2 flex-wrap; }
+    .verif-actions { @apply flex gap-2 flex-wrap w-full lg:w-auto; }
 
-    .table-responsive { @apply overflow-x-auto; }
-    .data-table { @apply w-full border-collapse text-sm; }
-    .data-table th, .data-table td { @apply px-3.5 py-3 text-left border-b border-black/10 dark:border-white/10; }
-    .data-table th { @apply bg-[#EFE9DA] dark:bg-[#132923] font-bold; }
+    .table-responsive { @apply w-full overflow-x-auto -mx-1 px-1; -webkit-overflow-scrolling: touch; }
+    .data-table { @apply w-full border-collapse text-xs sm:text-sm min-w-[640px]; }
+    .data-table th, .data-table td { @apply px-3 sm:px-3.5 py-2.5 sm:py-3 text-left border-b border-black/10 dark:border-white/10; }
+    .data-table th { @apply bg-[#EFE9DA] dark:bg-[#132923] font-bold whitespace-nowrap; }
     .table-actions-cell { @apply flex gap-1.5 flex-wrap; }
 
-    .utilization-split-grid { @apply grid grid-cols-1 lg:grid-cols-[1.05fr_1.15fr] gap-7 items-start; }
-    .util-card, .benefit-card { @apply border border-black/10 dark:border-white/10 rounded-xl p-4 bg-cream dark:bg-[#0D1E19] mb-3; }
+    .utilization-split-grid { @apply grid grid-cols-1 lg:grid-cols-[1.05fr_1.15fr] gap-6 sm:gap-7 items-start; }
+    .util-card, .benefit-card { @apply border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 bg-cream dark:bg-[#0D1E19] mb-3; }
 
-    .detail-hero-grid { @apply grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-8 mb-8; }
+    .detail-hero-grid { @apply grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 sm:gap-8 mb-6 sm:mb-8; }
     .detail-image-box { @apply rounded-2xl overflow-hidden border-2 border-gold shadow-md; }
-    .detail-image-box img { @apply w-full h-[360px] object-cover; }
-    .restricted-lock-box { @apply bg-terracotta/10 border-[1.5px] border-terracotta rounded-xl p-7 mt-6; }
+    .detail-image-box img { @apply w-full h-[230px] sm:h-[310px] lg:h-[360px] object-cover; }
+    .restricted-lock-box { @apply bg-terracotta/10 border-[1.5px] border-terracotta rounded-xl p-5 sm:p-7 mt-6; }
 
     .learning-progress-card {
-      @apply bg-gradient-to-br from-forest to-heritage text-white rounded-2xl p-6 flex justify-between items-center gap-6 flex-wrap mb-7;
+      @apply bg-gradient-to-br from-forest to-heritage text-white rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 mb-6 sm:mb-7;
     }
-    .progress-bar-wrap { @apply flex items-center gap-3 min-w-[260px]; }
+    .progress-bar-wrap { @apply flex items-center gap-3 w-full md:w-auto md:min-w-[260px]; }
     .progress-bar-track { @apply flex-1 h-3 bg-white/20 rounded-full overflow-hidden; }
     .progress-bar-fill { @apply h-full bg-goldLight transition-all duration-300; }
-    .learning-grid { @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10; }
-    .quiz-question-box { @apply border border-black/10 dark:border-white/10 rounded-xl p-5 mb-4 bg-cream dark:bg-[#0D1E19]; }
+    .learning-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10; }
+    .quiz-question-box { @apply border border-black/10 dark:border-white/10 rounded-xl p-4 sm:p-5 mb-4 bg-cream dark:bg-[#0D1E19]; }
     .quiz-options { @apply flex flex-col gap-2 mt-3; }
     .quiz-option-label {
-      @apply flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#162E27] cursor-pointer text-sm;
+      @apply flex items-start sm:items-center gap-2.5 px-3 sm:px-3.5 py-2.5 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#162E27] cursor-pointer text-xs sm:text-sm;
     }
 
-    .about-grid { @apply grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-7; }
+    .about-grid { @apply grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 sm:gap-7; }
 
     /* Workspace Shell */
-    .dashboard-shell { @apply grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-7 items-start; }
-    .dash-sidebar { @apply bg-forest text-white rounded-2xl p-6 lg:sticky lg:top-[92px]; }
-    .dash-profile-box { @apply flex items-center gap-3 pb-5 border-b border-gold/25 mb-4; }
+    .dashboard-shell { @apply grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-5 sm:gap-7 items-start; }
+    .dash-sidebar { @apply bg-forest text-white rounded-2xl p-4 sm:p-6 lg:sticky lg:top-[92px] overflow-hidden; }
+    .dash-profile-box { @apply flex items-center gap-3 pb-3.5 sm:pb-5 border-b border-gold/25 mb-3 sm:mb-4; }
     .avatar-circle {
-      @apply w-11 h-11 rounded-full bg-gold text-forest font-extrabold inline-flex items-center justify-center shrink-0;
+      @apply w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gold text-forest font-extrabold inline-flex items-center justify-center shrink-0 text-sm sm:text-base;
     }
-    .dash-nav-list { @apply flex flex-col gap-1; }
+    .dash-nav-list {
+      @apply flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .dash-nav-list::-webkit-scrollbar { display: none; }
     .dash-nav-item {
-      @apply bg-transparent border-0 text-cream/90 text-left px-4 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition hover:bg-gold/20 hover:text-goldLight;
+      @apply bg-transparent border-0 text-cream/90 text-left px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition hover:bg-gold/20 hover:text-goldLight whitespace-nowrap shrink-0;
     }
     .dash-nav-item.active { @apply bg-gold/25 text-goldLight font-bold; }
-    .dash-nav-item.danger-item { @apply text-[#F4A698] mt-2.5 pt-3.5 border-t border-white/10; }
+    .dash-nav-item.danger-item { @apply text-[#F4A698] lg:mt-2.5 lg:pt-3.5 lg:border-t lg:border-white/10; }
 
     .dash-welcome-banner {
-      @apply bg-gradient-to-br from-forest to-heritage text-white rounded-2xl p-6 flex justify-between items-center gap-4 flex-wrap mb-6;
+      @apply bg-gradient-to-br from-forest to-heritage text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 sm:mb-6;
     }
-    .dash-banner-btns { @apply flex gap-2.5 flex-wrap; }
-    .dash-two-col { @apply grid grid-cols-1 md:grid-cols-2 gap-6; }
-    .dash-panel { @apply hidden; }
+    .dash-banner-btns { @apply flex gap-2 flex-wrap w-full sm:w-auto; }
+    .dash-two-col { @apply grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6; }
+    .dash-panel { @apply hidden min-w-0; }
     .dash-panel.active { @apply block; }
 
-    .ws-section-shell { @apply p-7; }
-    .ws-panel-header { @apply flex justify-between items-start gap-4 flex-wrap pb-5 mb-5 border-b border-black/10 dark:border-white/10; }
-    .ws-panel-header h2 { @apply text-2xl font-bold mb-1; }
-    .ws-panel-header p { @apply text-sm text-[#4F625B] dark:text-[#B9C8C2] max-w-[640px]; }
-    .ws-header-actions { @apply flex gap-2.5 items-center flex-wrap; }
+    .ws-section-shell { @apply p-4 sm:p-6 lg:p-7; }
+    .ws-panel-header { @apply flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4 pb-4 sm:pb-5 mb-4 sm:mb-5 border-b border-black/10 dark:border-white/10; }
+    .ws-panel-header h2 { @apply text-xl sm:text-2xl font-bold mb-1; }
+    .ws-panel-header p { @apply text-xs sm:text-sm text-[#4F625B] dark:text-[#B9C8C2] max-w-[640px]; }
+    .ws-header-actions { @apply flex gap-2 items-center flex-wrap w-full sm:w-auto; }
     .ws-filter-bar {
-      @apply grid grid-cols-1 md:grid-cols-[1.4fr_1fr_1fr] gap-3 mb-6 bg-cream dark:bg-[#0D1E19] p-4 rounded-xl border border-black/10 dark:border-white/10;
+      @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] gap-2.5 sm:gap-3 mb-5 sm:mb-6 bg-cream dark:bg-[#0D1E19] p-3.5 sm:p-4 rounded-xl border border-black/10 dark:border-white/10;
     }
     .ws-filter-bar input, .ws-filter-bar select {
       @apply w-full px-3 py-2 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-sm;
     }
-    .ws-cards-grid { @apply grid grid-cols-1 md:grid-cols-2 gap-5; }
+    .ws-cards-grid { @apply grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5; }
     .ws-item-card {
-      @apply bg-cream dark:bg-[#0D1E19] border border-black/10 dark:border-white/10 rounded-xl p-5 flex flex-col justify-between gap-3.5 transition hover:-translate-y-0.5 hover:border-gold hover:shadow-sm;
+      @apply bg-cream dark:bg-[#0D1E19] border border-black/10 dark:border-white/10 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition hover:-translate-y-0.5 hover:border-gold hover:shadow-sm;
     }
-    .ws-item-card h4 { @apply text-lg font-bold mb-1; }
+    .ws-item-card h4 { @apply text-base sm:text-lg font-bold mb-1; }
     .ws-card-actions { @apply flex gap-2 flex-wrap pt-3 border-t border-black/10 dark:border-white/10; }
 
     .activity-log-list { @apply flex flex-col gap-2.5 max-h-[270px] overflow-y-auto mt-3; }
-    .activity-item { @apply px-3.5 py-2.5 bg-cream dark:bg-[#0D1E19] rounded-lg border-l-[3px] border-l-heritage text-[0.84rem]; }
-    .mini-cards-grid { @apply grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4; }
+    .activity-item { @apply px-3.5 py-2.5 bg-cream dark:bg-[#0D1E19] rounded-lg border-l-[3px] border-l-heritage text-[0.82rem] sm:text-[0.84rem]; }
+    .mini-cards-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mt-4; }
 
     /* Modals, Toasts, Loader & Footer */
-    .modal-backdrop { @apply fixed inset-0 bg-[#0F231E]/75 backdrop-blur-[3px] flex items-center justify-center p-4 z-[1200]; }
+    .modal-backdrop { @apply fixed inset-0 bg-[#0F231E]/75 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-2.5 sm:p-4 z-[1200]; }
     .modal-card {
-      @apply bg-white dark:bg-[#162E27] rounded-2xl w-full max-w-[620px] max-h-[90vh] overflow-y-auto shadow-2xl border-[1.5px] border-gold;
+      @apply bg-white dark:bg-[#162E27] rounded-2xl w-full max-w-[620px] max-h-[88vh] overflow-y-auto shadow-2xl border-[1.5px] border-gold;
     }
-    .modal-header { @apply px-6 py-4 bg-forest text-white flex justify-between items-center; }
-    .modal-close { @apply bg-transparent border-0 text-white text-2xl cursor-pointer leading-none; }
-    .modal-body { @apply p-6; }
+    .modal-header { @apply px-4 sm:px-6 py-3.5 sm:py-4 bg-forest text-white flex justify-between items-center sticky top-0 z-10; }
+    .modal-header h3 { @apply text-base sm:text-lg font-bold pr-2; }
+    .modal-close { @apply bg-transparent border-0 text-white text-2xl cursor-pointer leading-none shrink-0; }
+    .modal-body { @apply p-4 sm:p-6; }
     .role-selector-cards { @apply flex flex-col gap-3 mt-4; }
     .role-select-card {
-      @apply text-left bg-cream dark:bg-[#0D1E19] border-[1.5px] border-black/10 dark:border-white/10 rounded-xl p-4 cursor-pointer transition hover:border-gold hover:-translate-y-0.5;
+      @apply text-left bg-cream dark:bg-[#0D1E19] border-[1.5px] border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 cursor-pointer transition hover:border-gold hover:-translate-y-0.5;
     }
-    .role-tag { @apply inline-block text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full bg-forest text-white mb-1.5; }
+    .role-tag { @apply inline-block text-[0.7rem] sm:text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full bg-forest text-white mb-1.5; }
 
-    .toast-container { @apply fixed bottom-6 right-6 flex flex-col gap-2.5 z-[1400]; }
+    .toast-container { @apply fixed bottom-4 sm:bottom-6 right-3 sm:right-6 left-3 sm:left-auto flex flex-col gap-2 z-[1400] pointer-events-none; }
     .toast-item {
-      @apply bg-forest text-white border-l-4 border-l-gold px-5 py-3.5 rounded-lg shadow-xl text-[0.88rem] max-w-[360px] transition duration-200;
+      @apply bg-forest text-white border-l-4 border-l-gold px-4 sm:px-5 py-3 sm:py-3.5 rounded-lg shadow-xl text-[0.84rem] sm:text-[0.88rem] sm:max-w-[360px] transition duration-200 pointer-events-auto;
     }
     .toast-item.error { @apply border-l-terracotta; }
 
@@ -411,26 +470,27 @@
       @apply w-11 h-11 border-4 border-white/25 border-t-goldLight rounded-full animate-spin mb-3;
     }
 
-    .site-footer { @apply bg-[#102B24] text-cream/85 pt-14 border-t-2 border-gold; }
-    .footer-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 pb-10; }
-    .footer-logo-img { @apply h-[52px] w-auto rounded-full mb-4; }
-    .site-footer h4 { @apply text-goldLight font-bold mb-3.5 text-[0.98rem]; }
-    .footer-links { @apply list-none space-y-2 text-[0.88rem]; }
+    .site-footer { @apply bg-[#102B24] text-cream/85 pt-10 sm:pt-14 border-t-2 border-gold; }
+    .footer-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-7 sm:gap-8 pb-8 sm:pb-10; }
+    .footer-logo-img { @apply h-[46px] sm:h-[52px] w-auto rounded-full mb-3.5 sm:mb-4; }
+    .site-footer h4 { @apply text-goldLight font-bold mb-3 text-[0.95rem] sm:text-[0.98rem]; }
+    .footer-links { @apply list-none space-y-2 text-[0.85rem] sm:text-[0.88rem]; }
     .footer-links a:hover { @apply text-goldLight; }
-    .footer-bottom { @apply bg-[#0A1D18] py-4 text-[0.82rem]; }
-    .footer-bottom-inner { @apply flex justify-between gap-4 flex-wrap; }
+    .footer-bottom { @apply bg-[#0A1D18] py-4 text-[0.78rem] sm:text-[0.82rem]; }
+    .footer-bottom-inner { @apply flex flex-col sm:flex-row justify-between gap-2 sm:gap-4 text-center sm:text-left; }
     .empty-state-box {
-      @apply text-center py-12 px-6 bg-white dark:bg-[#162E27] border-[1.5px] border-dashed border-black/15 dark:border-white/15 rounded-2xl col-span-full;
+      @apply text-center py-10 sm:py-12 px-4 sm:px-6 bg-white dark:bg-[#162E27] border-[1.5px] border-dashed border-black/15 dark:border-white/15 rounded-2xl col-span-full;
     }
-    .muted-text { @apply text-[#4F625B] dark:text-[#B9C8C2] text-[0.88rem]; }
+    .muted-text { @apply text-[#4F625B] dark:text-[#B9C8C2] text-[0.84rem] sm:text-[0.88rem]; }
 
-    @media (max-width: 768px) {
-      .hamburger-btn { @apply flex; }
-      body:not(.in-workspace) .nav-links {
-        @apply hidden absolute top-[76px] left-0 right-0 bg-forest flex-col p-4 border-b-2 border-gold;
+    /* Drawer Mobile & Tablet (< 1024px) */
+    @media (max-width: 1023px) {
+      body:not(.in-workspace) .nav-links.open {
+        @apply flex absolute top-[66px] sm:top-[76px] left-0 right-0 bg-forest flex-col items-stretch p-4 sm:p-5 border-b-2 border-gold shadow-2xl max-h-[calc(100vh-66px)] overflow-y-auto z-[1040];
       }
-      body:not(.in-workspace) .nav-links.open { @apply flex; }
-      .global-search-wrap { @apply hidden; }
+      body:not(.in-workspace) .nav-links.open .nav-link {
+        @apply py-2.5 px-3.5 text-base;
+      }
     }
   </style>
 </head>
@@ -453,6 +513,21 @@
         <a href="#dokumentasi" class="nav-link" data-route="dokumentasi" data-i18n="nav_doc">Dokumentasi</a>
         <a href="#komunitas" class="nav-link" data-route="komunitas" data-i18n="nav_community">Komunitas</a>
         <a href="#tentang" class="nav-link" data-route="tentang" data-i18n="nav_about">Tentang Kami</a>
+
+        <!-- Kontrol Tambahan untuk Layar Mobile & Tablet -->
+        <div class="mobile-drawer-extras">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs text-cream/80 font-semibold">Bahasa / Language:</span>
+            <div class="inline-flex items-center bg-black/25 border border-gold/35 rounded-full p-0.5" role="group">
+              <button type="button" class="lang-btn active" data-lang="id">ID</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 sm:hidden" id="mobileDrawerAuth">
+            <button type="button" class="btn btn-outline btn-sm w-full mobile-open-login" data-i18n="btn_login">Masuk</button>
+            <button type="button" class="btn btn-gold btn-sm w-full mobile-open-register" data-i18n="btn_register">Daftar</button>
+          </div>
+        </div>
       </nav>
 
       <div class="global-search-wrap">
@@ -483,13 +558,13 @@
           <span id="notifCountBadge" class="notif-badge">0</span>
         </button>
 
-        <div id="guestAuthButtons" class="auth-buttons-group flex gap-2">
-          <button type="button" id="btnOpenLogin" class="btn btn-outline btn-sm" data-i18n="btn_login">Masuk</button>
-          <button type="button" id="btnOpenRegister" class="btn btn-gold btn-sm" data-i18n="btn_register">Daftar</button>
+        <div id="guestAuthButtons" class="auth-buttons-group flex items-center gap-1.5 sm:gap-2">
+          <button type="button" id="btnOpenLogin" class="btn btn-outline btn-sm px-2.5 sm:px-3.5" data-i18n="btn_login">Masuk</button>
+          <button type="button" id="btnOpenRegister" class="hidden sm:inline-flex btn btn-gold btn-sm" data-i18n="btn_register">Daftar</button>
         </div>
 
         <div id="loggedInUserMenu" class="user-menu-group hidden flex items-center gap-2">
-          <button type="button" id="btnOpenDashboard" class="btn btn-gold btn-sm" data-route="dashboard">
+          <button type="button" id="btnOpenDashboard" class="btn btn-gold btn-sm px-2.5 sm:px-3.5" data-route="dashboard">
             <span id="navUserName" data-i18n="btn_workspace">Ruang Kerja</span>
           </button>
         </div>
@@ -732,8 +807,8 @@
 
           <div id="homeFeaturedGrid" class="heritage-grid"></div>
 
-          <div class="text-center mt-8">
-            <button type="button" class="btn btn-primary" data-route="jelajahi" data-i18n="btn_view_all">
+          <div class="text-center mt-7 sm:mt-8">
+            <button type="button" class="btn btn-primary w-full sm:w-auto" data-route="jelajahi" data-i18n="btn_view_all">
               Lihat Semua Katalog →
             </button>
           </div>
@@ -754,7 +829,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. JELAJAHI BUDAYA (CATALOG & MAP) ==================== -->
+    <!-- ==================== 2. JELAJAHI BUDAYA (CATALOG & GOOGLE MAPS GPS) ==================== -->
     <section id="view-jelajahi" class="view-section">
       <div class="page-top-banner">
         <div class="container-wide">
@@ -814,11 +889,11 @@
 
           <div class="catalog-actions-bar">
             <span id="catalogResultCount" class="muted-text">Menampilkan 0 warisan budaya</span>
-            <div class="flex gap-2.5 flex-wrap">
-              <button type="button" id="btnExportCsvCatalog" class="btn btn-outline-sm ws-btn-dark-text" data-i18n="btn_download_csv">
+            <div class="flex gap-2 flex-wrap w-full sm:w-auto">
+              <button type="button" id="btnExportCsvCatalog" class="btn btn-outline-sm ws-btn-dark-text flex-1 sm:flex-initial" data-i18n="btn_download_csv">
                 Unduh CSV Katalog
               </button>
-              <button type="button" class="btn btn-primary-sm" data-route="dokumentasi" data-i18n="btn_add_doc">
+              <button type="button" class="btn btn-primary-sm flex-1 sm:flex-initial" data-route="dokumentasi" data-i18n="btn_add_doc">
                 + Tambah Dokumentasi
               </button>
             </div>
@@ -826,21 +901,43 @@
 
           <div id="catalogGrid" class="heritage-grid"></div>
 
-          <div class="map-card">
+          <!-- PETA INTERAKTIF GOOGLE MAPS + REAL-TIME GPS TRACKER -->
+          <div class="map-card" id="heritageMapSection">
             <div class="map-header-row">
               <div>
-                <h3 data-i18n="map_title">Peta Sebaran Dokumentasi Budaya Nusantara</h3>
-                <p class="muted-text" data-i18n="map_sub">Visualisasi koordinat lokasi komunitas dan dokumentasi yang tersimpan dalam repositori.</p>
+                <h3 class="text-lg sm:text-xl font-bold" data-i18n="map_title">Peta Interaktif &amp; Pelacakan GPS Wisata Budaya</h3>
+                <p class="muted-text" data-i18n="map_sub">Lacak posisi GPS Anda secara real-time dan temukan titik warisan budaya serta sanggar adat di Nusantara.</p>
               </div>
-              <div class="map-legend">
-                <span><strong class="text-heritage dark:text-goldLight">●</strong> Aceh (Wilayah)</span>
-                <span><strong class="text-gold">●</strong> Provinsi Lain</span>
+              <div class="map-controls-bar">
+                <button type="button" id="btnToggleGpsTrack" class="btn-primary-sm">
+                  Lacak Lokasi Saya (Real-Time)
+                </button>
+                <button type="button" id="btnCenterUserGps" class="btn-outline-sm ws-btn-dark-text hidden">
+                  Pusatkan ke Posisi Saya
+                </button>
+                <button type="button" id="btnFitAllMarkers" class="btn-outline-sm ws-btn-dark-text">
+                  Lihat Semua Titik
+                </button>
               </div>
             </div>
+
+            <div class="map-gps-status">
+              <div id="gpsStatusText" class="flex items-center flex-wrap gap-1.5">
+                <span class="font-semibold text-heritage dark:text-goldLight">Status GPS:</span>
+                <span>Klik "Lacak Lokasi Saya" untuk mengaktifkan pelacakan posisi GPS real-time.</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs shrink-0">
+                <span><strong class="text-sky-600 dark:text-sky-400">●</strong> Posisi Anda</span>
+                <span><strong class="text-heritage dark:text-goldLight">●</strong> Budaya Aceh</span>
+                <span><strong class="text-terracotta">●</strong> Budaya Nusantara</span>
+              </div>
+            </div>
+
             <div class="map-canvas-box">
-              <img src="assets/map-nusantara.svg" alt="Peta Sebaran Budaya Indonesia" class="w-full h-[340px] object-cover block" />
-              <div id="mapPinsOverlay" class="map-pins-overlay"></div>
+              <div id="googleHeritageMap" class="google-map-viewport" role="region" aria-label="Peta Interaktif Google Maps Warisan Budaya"></div>
             </div>
+
+            <div id="mapQuickPills" class="map-quick-pills" aria-label="Daftar Cepat Lokasi Budaya"></div>
           </div>
         </div>
       </div>
@@ -914,7 +1011,7 @@
                 <small class="field-error" id="err-docRegency"></small>
               </div>
 
-              <div class="form-field">
+              <div class="form-field sm:col-span-2 lg:col-span-1">
                 <label for="docCommunity">Komunitas Pemilik Budaya *</label>
                 <input type="text" id="docCommunity" name="docCommunity" placeholder="Contoh: Sanggar Budaya Gampong" required />
                 <small class="field-error" id="err-docCommunity"></small>
@@ -961,7 +1058,7 @@
               <div class="form-field">
                 <label for="docPhotoFile">Unggah Foto Dokumentasi (Opsional)</label>
                 <input type="file" id="docPhotoFile" name="docPhotoFile" accept="image/*" />
-                <small class="muted-text">Jika dikosongkan, sistem akan menggunakan ilustrasi kategori yang sesuai.</small>
+                <small class="muted-text block mt-1">Jika dikosongkan, sistem akan menggunakan ilustrasi kategori yang sesuai.</small>
               </div>
 
               <div class="form-field">
@@ -1008,7 +1105,7 @@
 
           <aside class="side-info-stack">
             <div class="card-panel info-card-accent">
-              <h3>Panduan Etika Pencatatan Budaya</h3>
+              <h3 class="text-lg font-bold">Panduan Etika Pencatatan Budaya</h3>
               <ul class="check-list">
                 <li><strong>Persetujuan Awal (FPIC):</strong> Pastikan komunitas atau pemangku adat mengetahui dan menyetujui pencatatan pengetahuan budaya.</li>
                 <li><strong>Akurasi Konteks:</strong> Catat asal daerah, makna simbolis, serta batasan adat secara proporsional.</li>
@@ -1018,7 +1115,7 @@
             </div>
 
             <div class="card-panel">
-              <h3>Dokumentasi Terbaru di Repositori</h3>
+              <h3 class="text-lg font-bold">Dokumentasi Terbaru di Repositori</h3>
               <div id="recentDocsMiniList" class="mt-3 space-y-2"></div>
             </div>
           </aside>
@@ -1050,8 +1147,8 @@
 
             <div class="card-panel">
               <div class="panel-header-flex">
-                <h3>Antrean Verifikasi Dokumentasi Budaya</h3>
-                <select id="filterVerifStatus" class="px-3 py-2 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm">
+                <h3 class="text-lg font-bold">Antrean Verifikasi Dokumentasi Budaya</h3>
+                <select id="filterVerifStatus" class="w-full sm:w-auto px-3 py-2 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm">
                   <option value="Semua">Semua Status</option>
                   <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
                   <option value="Terverifikasi">Terverifikasi</option>
@@ -1067,10 +1164,10 @@
             <div class="card-panel">
               <div class="panel-header-flex">
                 <div>
-                  <h3>Pengaturan Tingkat Akses &amp; Persetujuan Komunitas</h3>
+                  <h3 class="text-lg font-bold">Pengaturan Tingkat Akses &amp; Persetujuan Komunitas</h3>
                   <p class="muted-text">Komunitas menentukan apakah suatu warisan budaya bersifat Publik, Terbatas, atau Terkendali Komunitas.</p>
                 </div>
-                <button type="button" id="btnViewAccessHistory" class="btn btn-outline-sm ws-btn-dark-text">Riwayat Perubahan Akses</button>
+                <button type="button" id="btnViewAccessHistory" class="btn btn-outline-sm ws-btn-dark-text w-full sm:w-auto">Riwayat Perubahan Akses</button>
               </div>
 
               <div class="table-responsive">
@@ -1094,7 +1191,7 @@
           <div id="tab-pemanfaatan" class="subtab-panel">
             <div class="utilization-split-grid">
               <div class="card-panel">
-                <h3>Ajukan Permohonan Pemanfaatan Budaya</h3>
+                <h3 class="text-lg font-bold">Ajukan Permohonan Pemanfaatan Budaya</h3>
                 <p class="muted-text mb-4">Untuk peneliti, pendidik, kreator, atau lembaga yang ingin memanfaatkan arsip budaya secara etis dan transparan.</p>
 
                 <form id="utilizationForm">
@@ -1151,12 +1248,12 @@
 
               <div class="stack-col">
                 <div class="card-panel">
-                  <h3>Daftar Permohonan Pemanfaatan</h3>
+                  <h3 class="text-lg font-bold">Daftar Permohonan Pemanfaatan</h3>
                   <div id="utilizationRequestsList" class="mt-3"></div>
                 </div>
 
                 <div class="card-panel info-card-accent">
-                  <h3>Catatan Kesepakatan Manfaat Komunitas</h3>
+                  <h3 class="text-lg font-bold">Catatan Kesepakatan Manfaat Komunitas</h3>
                   <p class="muted-text mb-3">Mencatat bentuk manfaat yang disepakati bersama komunitas tanpa mengalihkan hak kepemilikan budaya.</p>
                   <div id="benefitAgreementsList"></div>
                 </div>
@@ -1182,13 +1279,13 @@
           <div class="learning-progress-card">
             <div>
               <span class="eyebrow-badge mb-1.5">Progres Belajar Anda</span>
-              <h3 id="learningProgressText" class="text-xl font-bold text-white">0 dari 0 modul selesai dipelajari</h3>
+              <h3 id="learningProgressText" class="text-lg sm:text-xl font-bold text-white">0 dari 0 modul selesai dipelajari</h3>
             </div>
             <div class="progress-bar-wrap">
               <div class="progress-bar-track">
                 <div id="learningProgressBar" class="progress-bar-fill" style="width: 0%"></div>
               </div>
-              <strong id="learningProgressPercent">0%</strong>
+              <strong id="learningProgressPercent" class="text-sm sm:text-base">0%</strong>
             </div>
           </div>
 
@@ -1203,11 +1300,11 @@
 
           <div id="learningMaterialsGrid" class="learning-grid"></div>
 
-          <div class="card-panel mt-8">
+          <div class="card-panel mt-6 sm:mt-8">
             <div class="panel-header-flex">
               <div>
                 <span class="section-tag">Evaluasi Pemahaman</span>
-                <h3>Kuis Interaktif Pengetahuan Budaya</h3>
+                <h3 class="text-lg sm:text-xl font-bold">Kuis Interaktif Pengetahuan Budaya</h3>
               </div>
               <span id="quizBestScoreBadge" class="badge badge-cat">Skor Terbaik: Belum dicoba</span>
             </div>
@@ -1231,7 +1328,7 @@
         <div class="container-wide about-grid">
           <div class="stack-col">
             <div class="card-panel">
-              <h3>Visi &amp; Misi</h3>
+              <h3 class="text-lg sm:text-xl font-bold">Visi &amp; Misi</h3>
               <p class="mt-2.5">
                 <strong>Visi:</strong> Mewujudkan ekosistem digital pelestarian budaya Indonesia yang berdaulat di tangan komunitas, inklusif bagi generasi muda, dan berkelanjutan lintas generasi.
               </p>
@@ -1244,7 +1341,7 @@
             </div>
 
             <div class="card-panel">
-              <h3>Fokus Wilayah Aceh</h3>
+              <h3 class="text-lg sm:text-xl font-bold">Fokus Wilayah Aceh</h3>
               <p class="mt-2">
                 Provinsi Aceh dipilih sebagai salah satu bagian Indonesia yang kaya akan tradisi lisan, seni pertunjukan, kriya, arsitektur adat, serta kuatnya pranata adat gampong dan majelis komunitas yang relevan untuk menguji tata kelola persetujuan berbasis komunitas.
               </p>
@@ -1253,12 +1350,14 @@
 
           <div class="stack-col">
             <div class="card-panel">
-              <h3>Distribusi Kategori Arsip dalam Repositori</h3>
-              <canvas id="aboutCategoryChart" height="220"></canvas>
+              <h3 class="text-lg sm:text-xl font-bold mb-3">Distribusi Kategori Arsip dalam Repositori</h3>
+              <div class="relative w-full max-w-[360px] mx-auto">
+                <canvas id="aboutCategoryChart"></canvas>
+              </div>
             </div>
 
             <div class="card-panel info-card-accent">
-              <h3>Prinsip Etika &amp; Kedaulatan Komunitas</h3>
+              <h3 class="text-lg sm:text-xl font-bold">Prinsip Etika &amp; Kedaulatan Komunitas</h3>
               <p class="mt-2 text-sm">
                 HeritageCommons beroperasi atas prinsip <strong>persetujuan berbasis informasi</strong>, <strong>penghormatan terhadap batas adat</strong>, dan <strong>pencatatan kesepakatan manfaat tanpa mengalihkan kepemilikan budaya</strong> dari komunitas asalnya.
               </p>
@@ -1275,8 +1374,8 @@
           <aside class="dash-sidebar">
             <div class="dash-profile-box">
               <div class="avatar-circle" id="dashAvatarInitial">HC</div>
-              <div>
-                <strong id="dashUserName" class="block text-[0.95rem]">Nama Pengguna</strong>
+              <div class="min-w-0">
+                <strong id="dashUserName" class="block text-[0.9rem] sm:text-[0.95rem] truncate">Nama Pengguna</strong>
                 <span id="dashUserRoleBadge" class="badge badge-access-community mt-1">Peran</span>
               </div>
             </div>
@@ -1293,16 +1392,16 @@
             </nav>
           </aside>
 
-          <div class="dash-main">
+          <div class="dash-main min-w-0">
             <div id="ws-overview" class="dash-panel active">
               <div class="dash-welcome-banner">
-                <div>
-                  <h2 id="dashWelcomeTitle" class="text-2xl font-bold text-white mb-1">Selamat Datang</h2>
-                  <p class="text-cream/90 text-sm" data-i18n="ws_welcome_sub">Pantau perkembangan dokumentasi, status verifikasi, dan aktivitas pelestarian budaya.</p>
+                <div class="min-w-0">
+                  <h2 id="dashWelcomeTitle" class="text-xl sm:text-2xl font-bold text-white mb-1">Selamat Datang</h2>
+                  <p class="text-cream/90 text-xs sm:text-sm" data-i18n="ws_welcome_sub">Pantau perkembangan dokumentasi, status verifikasi, dan aktivitas pelestarian budaya.</p>
                 </div>
                 <div class="dash-banner-btns">
-                  <button type="button" class="btn btn-gold btn-sm" id="btnSwitchAccountDash" data-i18n="btn_switch_role">Ganti Peran Akun</button>
-                  <button type="button" class="btn btn-outline btn-sm" id="btnExportCsvDash" data-i18n="btn_export_csv">Ekspor CSV</button>
+                  <button type="button" class="btn btn-gold btn-sm flex-1 sm:flex-initial" id="btnSwitchAccountDash" data-i18n="btn_switch_role">Ganti Peran Akun</button>
+                  <button type="button" class="btn btn-outline btn-sm flex-1 sm:flex-initial" id="btnExportCsvDash" data-i18n="btn_export_csv">Ekspor CSV</button>
                 </div>
               </div>
 
@@ -1310,18 +1409,20 @@
 
               <div class="dash-two-col">
                 <div class="card-panel">
-                  <h3 data-i18n="ws_chart_title">Statistik Dokumentasi per Kategori</h3>
-                  <canvas id="dashCategoryChart" height="210"></canvas>
+                  <h3 class="text-base sm:text-lg font-bold mb-3" data-i18n="ws_chart_title">Statistik Dokumentasi per Kategori</h3>
+                  <div class="relative w-full h-[220px]">
+                    <canvas id="dashCategoryChart"></canvas>
+                  </div>
                 </div>
 
                 <div class="card-panel">
-                  <h3 data-i18n="ws_log_title">Riwayat Aktivitas Pelestarian Terbaru</h3>
+                  <h3 class="text-base sm:text-lg font-bold" data-i18n="ws_log_title">Riwayat Aktivitas Pelestarian Terbaru</h3>
                   <div id="dashActivityLogList" class="activity-log-list"></div>
                 </div>
               </div>
 
-              <div class="card-panel mt-6">
-                <h3 data-i18n="ws_bookmarks_title">Budaya Favorit Tersimpan</h3>
+              <div class="card-panel mt-5 sm:mt-6">
+                <h3 class="text-base sm:text-lg font-bold" data-i18n="ws_bookmarks_title">Budaya Favorit Tersimpan</h3>
                 <div id="dashBookmarksGrid" class="mini-cards-grid"></div>
               </div>
             </div>
@@ -1334,7 +1435,7 @@
                     <p data-i18n="ws_exp_desc">Telusuri seluruh arsip warisan budaya terverifikasi maupun yang sedang dalam proses tinjauan komunitas.</p>
                   </div>
                   <div class="ws-header-actions">
-                    <button type="button" class="btn btn-outline-sm ws-btn-dark-text" id="btnWsExportCsv" data-i18n="btn_export_csv">Ekspor CSV</button>
+                    <button type="button" class="btn btn-outline-sm ws-btn-dark-text w-full sm:w-auto" id="btnWsExportCsv" data-i18n="btn_export_csv">Ekspor CSV</button>
                   </div>
                 </div>
 
@@ -1369,7 +1470,7 @@
                     <p data-i18n="ws_doc_desc">Kelola catatan arsip lapangan Anda dan ajukan dokumentasi baru dengan persetujuan komunitas.</p>
                   </div>
                   <div class="ws-header-actions">
-                    <button type="button" class="btn btn-primary btn-sm" id="btnOpenWsNewDoc" data-i18n="btn_new_doc">+ Tambah Dokumentasi Baru</button>
+                    <button type="button" class="btn btn-primary btn-sm w-full sm:w-auto" id="btnOpenWsNewDoc" data-i18n="btn_new_doc">+ Tambah Dokumentasi Baru</button>
                   </div>
                 </div>
 
@@ -1382,7 +1483,7 @@
                     <option value="Perlu Revisi">Perlu Revisi</option>
                     <option value="Ditolak">Ditolak</option>
                   </select>
-                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center">Setiap entri baru diperiksa perwakilan adat.</div>
+                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center sm:col-span-2 lg:col-span-1">Setiap entri baru diperiksa perwakilan adat.</div>
                 </div>
 
                 <div id="wsDocumentationGrid" class="ws-cards-grid"></div>
@@ -1410,7 +1511,7 @@
                     <option value="Perlu Revisi">Perlu Revisi</option>
                     <option value="Ditolak">Ditolak</option>
                   </select>
-                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center">Perubahan status &amp; akses tersimpan otomatis.</div>
+                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center sm:col-span-2 lg:col-span-1">Perubahan status &amp; akses tersimpan otomatis.</div>
                 </div>
 
                 <div id="wsVerificationGrid" class="ws-cards-grid"></div>
@@ -1425,7 +1526,7 @@
                     <p data-i18n="ws_utl_desc">Ajukan izin riset maupun kolaborasi kreatif, serta pantau kesepakatan manfaat bagi komunitas pemilik.</p>
                   </div>
                   <div class="ws-header-actions">
-                    <button type="button" class="btn btn-gold btn-sm" id="btnOpenWsNewUtil" data-i18n="btn_new_util">+ Ajukan Permohonan</button>
+                    <button type="button" class="btn btn-gold btn-sm w-full sm:w-auto" id="btnOpenWsNewUtil" data-i18n="btn_new_util">+ Ajukan Permohonan</button>
                   </div>
                 </div>
 
@@ -1438,7 +1539,7 @@
                     <option value="Perlu Revisi">Perlu Revisi</option>
                     <option value="Ditolak">Ditolak</option>
                   </select>
-                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center">Transparansi izin &amp; manfaat komunitas.</div>
+                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center sm:col-span-2 lg:col-span-1">Transparansi izin &amp; manfaat komunitas.</div>
                 </div>
 
                 <div id="wsUtilizationGrid" class="ws-cards-grid"></div>
@@ -1467,7 +1568,7 @@
                     <option value="Seni dan Pertunjukan">Seni dan Pertunjukan</option>
                     <option value="Kuliner Nusantara">Kuliner Nusantara</option>
                   </select>
-                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center">Modul bersumber dari arsip berizin akses.</div>
+                  <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2] flex items-center sm:col-span-2 lg:col-span-1">Modul bersumber dari arsip berizin akses.</div>
                 </div>
 
                 <div id="wsLearningGrid" class="ws-cards-grid"></div>
@@ -1476,7 +1577,7 @@
 
             <div id="ws-profile" class="dash-panel">
               <div class="card-panel">
-                <h3 data-i18n="ws_prof_title">Profil &amp; Keanggotaan Komunitas</h3>
+                <h3 class="text-lg sm:text-xl font-bold" data-i18n="ws_prof_title">Profil &amp; Keanggotaan Komunitas</h3>
                 <div id="profileDetailsBox"></div>
               </div>
             </div>
@@ -1490,8 +1591,8 @@
   <footer class="site-footer">
     <div class="container-wide footer-grid">
       <div>
-        <img src="assets/logo-heritagecommons.svg" alt="HeritageCommons" class="footer-logo-img" />
-        <p data-i18n="footer_desc">Platform digital berbasis komunitas untuk mendokumentasikan, memverifikasi, melindungi, dan mewariskan pengetahuan budaya Indonesia secara berkelanjutan.</p>
+        <img src="assets/logo-heritagecommons.png" alt="HeritageCommons" class="footer-logo-img" />
+        <p class="text-sm" data-i18n="footer_desc">Platform digital berbasis komunitas untuk mendokumentasikan, memverifikasi, melindungi, dan mewariskan pengetahuan budaya Indonesia secara berkelanjutan.</p>
       </div>
 
       <div>
@@ -1544,24 +1645,24 @@
         <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Tutup Modal">×</button>
       </div>
       <div class="modal-body">
-        <p data-i18n="auth_modal_sub">Pilih peran keanggotaan Anda untuk mengakses ruang kerja pelestarian budaya:</p>
+        <p class="text-sm" data-i18n="auth_modal_sub">Pilih peran keanggotaan Anda untuk mengakses ruang kerja pelestarian budaya:</p>
         <div class="role-selector-cards">
           <button type="button" class="role-select-card" data-login-role="contributor">
             <span class="role-tag">Kontributor / Generasi Muda</span>
-            <strong class="block text-base">Cut Nadia &amp; Tim Dokumentasi Muda Aceh</strong>
-            <span class="muted-text">Mencatat dokumentasi budaya, mengelola arsip lapangan, dan memantau status verifikasi.</span>
+            <strong class="block text-sm sm:text-base">Cut Nadia &amp; Tim Dokumentasi Muda Aceh</strong>
+            <span class="muted-text block mt-0.5">Mencatat dokumentasi budaya, mengelola arsip lapangan, dan memantau status verifikasi.</span>
           </button>
 
           <button type="button" class="role-select-card" data-login-role="community">
             <span class="role-tag">Verifikator / Majelis Adat</span>
-            <strong class="block text-base">Teungku Razali (Majelis Adat &amp; Sanggar)</strong>
-            <span class="muted-text">Memverifikasi keakuratan arsip, mengatur tingkat akses komunitas, dan menyetujui pemanfaatan.</span>
+            <strong class="block text-sm sm:text-base">Teungku Razali (Majelis Adat &amp; Sanggar)</strong>
+            <span class="muted-text block mt-0.5">Memverifikasi keakuratan arsip, mengatur tingkat akses komunitas, dan menyetujui pemanfaatan.</span>
           </button>
 
           <button type="button" class="role-select-card" data-login-role="visitor">
             <span class="role-tag">Pengunjung Umum</span>
-            <strong class="block text-base">Tamu Publik Nusantara</strong>
-            <span class="muted-text">Menjelajahi repositori budaya terbuka, belajar modul antargenerasi, dan mengajukan permohonan akses/pemanfaatan.</span>
+            <strong class="block text-sm sm:text-base">Tamu Publik Nusantara</strong>
+            <span class="muted-text block mt-0.5">Menjelajahi repositori budaya terbuka, belajar modul antargenerasi, dan mengajukan permohonan akses/pemanfaatan.</span>
           </button>
         </div>
       </div>
@@ -1582,13 +1683,10 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
-    /* ==========================================================================
-       HERITAGECOMMONS — UPDATED JAVASCRIPT STATE & WORKSPACE ENGINE
-       ========================================================================== */
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "HeritageCommons_DB_v2";
+      const STORAGE_KEY = "HeritageCommons_DB_v3";
       const LANG_STORAGE_KEY = "HeritageCommons_Lang";
 
       const I18N = {
@@ -1622,7 +1720,7 @@
           stat_1_t: "Warisan Budaya Takbenda Indonesia",
           stat_1_d: "Karya budaya yang telah ditetapkan secara nasional (Statistik Kebudayaan 2024, data per 31 Desember 2023).",
           stat_2_t: "Warisan Budaya Takbenda Aceh",
-          stat_2_d: "Karya budaya Aceh yang telah ditetapkan sebagai fokus wilayah (data per 31 Desember 2023).",
+          stat_2_d: "Karya budaya Aceh yang telah ditetapkan sebagai fokus wilayah percontohan (data per 31 Desember 2023).",
           stat_3_t: "Pilar Utama Tata Kelola",
           stat_3_d: "Dokumentasi, Verifikasi Komunitas, Kendali Akses, Pemanfaatan Bertanggung Jawab, dan Pembelajaran.",
           stat_4_t: "Kelompok Pemangku Kepentingan",
@@ -1697,8 +1795,8 @@
           lbl_sort: "Urutkan",
           btn_download_csv: "Unduh CSV Katalog",
           btn_add_doc: "+ Tambah Dokumentasi",
-          map_title: "Peta Sebaran Dokumentasi Budaya Nusantara",
-          map_sub: "Visualisasi koordinat lokasi komunitas dan dokumentasi yang tersimpan dalam repositori.",
+          map_title: "Peta Interaktif & Pelacakan GPS Wisata Budaya",
+          map_sub: "Lacak posisi GPS Anda secara real-time dan temukan titik warisan budaya serta sanggar adat di Nusantara.",
           doc_tag: "Pencatatan Berbasis Persetujuan",
           doc_title: "Formulir Dokumentasi Warisan Budaya",
           doc_desc: "Setiap dokumentasi baru akan disimpan dengan status Menunggu Verifikasi hingga diperiksa dan disetujui oleh perwakilan komunitas terkait.",
@@ -1853,8 +1951,8 @@
           lbl_sort: "Sort By",
           btn_download_csv: "Download Catalog CSV",
           btn_add_doc: "+ Add Documentation",
-          map_title: "Archipelago Cultural Documentation Map",
-          map_sub: "Geographic visualization of partner communities and documented heritage records.",
+          map_title: "Interactive Google Map & Real-Time GPS Heritage Tracker",
+          map_sub: "Track your live GPS position and explore verified cultural heritage sites across Indonesia.",
           doc_tag: "Consent-Based Recording",
           doc_title: "Cultural Heritage Documentation Form",
           doc_desc: "Every new record is saved as Pending Verification until reviewed and approved by the respective community representatives.",
@@ -1913,6 +2011,19 @@
         "Kuliner": "assets/kuliner-sie-reuboh.svg",
         "Pengetahuan Lokal": "assets/rumoh-aceh.svg",
         "Ritual dan Tradisi": "assets/peusijuek.svg"
+      };
+
+      const PROVINCE_LAT_LNG = {
+        "Aceh": { lat: 5.5483, lng: 95.3238 },
+        "Sumatera Utara": { lat: 3.5952, lng: 98.6722 },
+        "Sumatera Barat": { lat: -0.9471, lng: 100.4172 },
+        "Riau": { lat: 0.5071, lng: 101.4478 },
+        "Jawa Barat": { lat: -6.9175, lng: 107.6191 },
+        "Jawa Tengah": { lat: -7.5755, lng: 110.8243 },
+        "DI Yogyakarta": { lat: -7.8906, lng: 110.3350 },
+        "Jawa Timur": { lat: -7.2575, lng: 112.7521 },
+        "Bali": { lat: -8.4095, lng: 115.1889 },
+        "Sulawesi Selatan": { lat: -5.1477, lng: 119.4327 }
       };
 
       const QUIZ_QUESTIONS = [
@@ -2013,7 +2124,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-01-12",
-              coords: { x: 11.5, y: 24.5 }
+              geo: { lat: 3.9839, lng: 97.3381 }
             },
             {
               id: "cul-002",
@@ -2034,7 +2145,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-01-18",
-              coords: { x: 9.8, y: 19.5 }
+              geo: { lat: 5.5122, lng: 95.3315 }
             },
             {
               id: "cul-003",
@@ -2055,7 +2166,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Terbatas",
               dateAdded: "2026-01-24",
-              coords: { x: 9.2, y: 17.8 }
+              geo: { lat: 5.5536, lng: 95.3173 }
             },
             {
               id: "cul-004",
@@ -2076,7 +2187,7 @@
               verificationStatus: "Menunggu Verifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-02",
-              coords: { x: 10.6, y: 20.4 }
+              geo: { lat: 5.3822, lng: 95.9571 }
             },
             {
               id: "cul-005",
@@ -2097,7 +2208,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-05",
-              coords: { x: 10.1, y: 21.8 }
+              geo: { lat: 5.4560, lng: 95.4774 }
             },
             {
               id: "cul-006",
@@ -2118,7 +2229,7 @@
               verificationStatus: "Menunggu Verifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-09",
-              coords: { x: 9.6, y: 20.9 }
+              geo: { lat: 5.3941, lng: 95.5125 }
             },
             {
               id: "cul-007",
@@ -2139,7 +2250,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-11",
-              coords: { x: 18.2, y: 46.5 }
+              geo: { lat: -0.7931, lng: 100.6606 }
             },
             {
               id: "cul-008",
@@ -2160,7 +2271,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-14",
-              coords: { x: 31.5, y: 73.0 }
+              geo: { lat: -6.8981, lng: 107.6548 }
             },
             {
               id: "cul-009",
@@ -2181,7 +2292,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Terkendali Komunitas",
               dateAdded: "2026-02-16",
-              coords: { x: 37.8, y: 75.5 }
+              geo: { lat: -7.5684, lng: 110.7931 }
             },
             {
               id: "cul-010",
@@ -2202,7 +2313,7 @@
               verificationStatus: "Terverifikasi",
               accessLevel: "Publik",
               dateAdded: "2026-02-18",
-              coords: { x: 36.2, y: 77.2 }
+              geo: { lat: -7.8881, lng: 110.3289 }
             }
           ],
           AccessPermissions: [
@@ -2356,6 +2467,16 @@
       let aboutChartInstance = null;
       let dashChartInstance = null;
 
+      // ==================== GOOGLE MAPS & REAL-TIME GPS STATE ====================
+      let gMap = null;
+      let gInfoWindow = null;
+      let heritageMarkers = [];
+      let userGpsMarker = null;
+      let userAccuracyCircle = null;
+      let gpsWatchId = null;
+      let currentUserPos = null;
+      let hasCenteredInitialGps = false;
+
       function loadDatabase() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -2434,7 +2555,7 @@
         container.appendChild(item);
         setTimeout(() => {
           item.style.opacity = "0";
-          item.style.transform = "translateX(20px)";
+          item.style.transform = "translateY(10px)";
           setTimeout(() => item.remove(), 220);
         }, 3400);
       }
@@ -2458,6 +2579,352 @@
         "Publik": "badge-access-public",
         "Terbatas": "badge-access-limited"
       }[level] || "badge-access-community");
+
+      // ==================== NAVBAR SCROLL TRACKING ====================
+      function syncNavbarOnScroll() {
+        const header = document.getElementById("topHeader");
+        if (!header) return;
+        const scrolled = window.scrollY > 8;
+        header.classList.toggle("is-scrolled", scrolled);
+
+        const headerRect = header.getBoundingClientRect();
+        const bottomOffset = Math.max(66, Math.round(headerRect.bottom));
+        document.documentElement.style.setProperty("--navbar-bottom", `${bottomOffset}px`);
+
+        const notifPanel = document.getElementById("notificationPanel");
+        if (notifPanel && !notifPanel.classList.contains("hidden")) {
+          notifPanel.style.top = `${bottomOffset + 6}px`;
+        }
+      }
+
+      // ==================== GOOGLE MAPS + REAL-TIME GPS ENGINE ====================
+      function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLng = ((lng2 - lng1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function getRecordLatLng(item) {
+        if (item.geo && typeof item.geo.lat === "number" && typeof item.geo.lng === "number") {
+          return item.geo;
+        }
+        return PROVINCE_LAT_LNG[item.province] || { lat: 4.6951, lng: 96.7494 };
+      }
+
+      function initGoogleHeritageMap() {
+        const mapEl = document.getElementById("googleHeritageMap");
+        if (!mapEl) return;
+
+        if (typeof window.google === "undefined" || !window.google.maps) {
+          mapEl.innerHTML = `
+            <div class="p-6 text-center flex flex-col items-center justify-center h-full">
+              <strong class="text-base sm:text-lg text-forest dark:text-goldLight mb-1">Google Maps API Belum Aktif</strong>
+              <p class="muted-text max-w-md text-xs sm:text-sm">
+                Masukkan kunci API Google Maps (Maps JavaScript API) Anda pada tag skrip Google Maps di bagian bawah halaman untuk memuat peta interaktif dan marker real-time.
+              </p>
+            </div>`;
+          renderMapQuickPills();
+          return;
+        }
+
+        if (!gMap) {
+          gMap = new google.maps.Map(mapEl, {
+            center: { lat: 4.6951, lng: 96.7494 },
+            zoom: 7,
+            mapTypeControl: true,
+            streetViewControl: false,
+            fullscreenControl: true
+          });
+          gInfoWindow = new google.maps.InfoWindow();
+        } else {
+          google.maps.event.trigger(gMap, "resize");
+        }
+
+        renderHeritageMapMarkers();
+        renderMapQuickPills();
+      }
+
+      function renderHeritageMapMarkers(recordsToPlot = null) {
+        if (!gMap || typeof window.google === "undefined" || !window.google.maps) {
+          renderMapQuickPills(recordsToPlot);
+          return;
+        }
+
+        heritageMarkers.forEach((m) => m.setMap(null));
+        heritageMarkers = [];
+
+        const records = recordsToPlot || getFilteredRecords();
+
+        records.forEach((item) => {
+          const pos = getRecordLatLng(item);
+          const isAceh = item.province === "Aceh";
+          const markerColor = isAceh ? "#286B54" : "#A65C45";
+
+          const marker = new google.maps.Marker({
+            position: pos,
+            map: gMap,
+            title: `${item.name} (${item.province})`,
+            icon: {
+              path: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
+              fillColor: markerColor,
+              fillOpacity: 1,
+              strokeColor: "#C6A15B",
+              strokeWeight: 1.5,
+              scale: 1.55,
+              anchor: new google.maps.Point(12, 22)
+            }
+          });
+
+          marker.addListener("click", () => {
+            openHeritageMarkerInfoWindow(item, marker);
+          });
+
+          heritageMarkers.push({ marker, item });
+        });
+
+        renderMapQuickPills(records);
+      }
+
+      function openHeritageMarkerInfoWindow(item, markerObj) {
+        if (!gMap || !gInfoWindow) return;
+        const pos = getRecordLatLng(item);
+        const distanceHtml = currentUserPos
+          ? `<div style="margin-top:4px;font-size:11.5px;color:#286B54;font-weight:700;">Jarak dari lokasi Anda: ± ${calculateDistanceKm(currentUserPos.lat, currentUserPos.lng, pos.lat, pos.lng).toFixed(1)} km</div>`
+          : "";
+
+        const contentHtml = `
+          <div style="max-width:250px;color:#1A2924;font-family:'Lato',sans-serif;padding:2px;">
+            <span style="display:inline-block;background:#EFE9DA;color:#173F35;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px;">
+              ${escapeHtml(item.category)}
+            </span>
+            <h4 style="margin:2px 0;font-size:14px;font-weight:700;color:#173F35;">${escapeHtml(item.name)}</h4>
+            <div style="font-size:11.5px;color:#A65C45;font-weight:700;">${escapeHtml(item.regency)}, ${escapeHtml(item.province)}</div>
+            <p style="margin:6px 0;font-size:12px;line-height:1.4;color:#3E4F49;">${escapeHtml(item.summary.slice(0, 110))}...</p>
+            ${distanceHtml}
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" onclick="window.__openHeritageDetailFromMap('${escapeHtml(item.id)}')" style="background:#286B54;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">
+                Lihat Arsip Budaya
+              </button>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${pos.lat},${pos.lng}" target="_blank" rel="noopener" style="background:#F7F3E9;color:#173F35;border:1px solid #C6A15B;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:700;text-decoration:none;">
+                Rute
+              </a>
+            </div>
+          </div>`;
+
+        gInfoWindow.setContent(contentHtml);
+        gInfoWindow.open(gMap, markerObj);
+      }
+
+      window.__openHeritageDetailFromMap = function (recordId) {
+        showLoadingBrief(() => navigateTo("detail", { recordId }));
+      };
+
+      function renderMapQuickPills(recordsToPlot = null) {
+        const container = document.getElementById("mapQuickPills");
+        if (!container) return;
+        const records = recordsToPlot || getFilteredRecords();
+
+        if (!records.length) {
+          container.innerHTML = `<span class="muted-text text-xs">Tidak ada titik budaya pada filter saat ini.</span>`;
+          return;
+        }
+
+        container.innerHTML = records.map((item) => {
+          const pos = getRecordLatLng(item);
+          const distLabel = currentUserPos
+            ? ` • ${calculateDistanceKm(currentUserPos.lat, currentUserPos.lng, pos.lat, pos.lng).toFixed(0)} km`
+            : "";
+          return `
+            <button type="button" class="map-loc-chip" data-focus-marker="${escapeHtml(item.id)}">
+              <span class="${item.province === "Aceh" ? "text-heritage dark:text-goldLight" : "text-terracotta"}">●</span>
+              <span>${escapeHtml(item.name)}</span>
+              <span class="opacity-70">(${escapeHtml(item.province)}${distLabel})</span>
+            </button>`;
+        }).join("");
+      }
+
+      function focusHeritageMarker(recordId) {
+        const item = db.CulturalRecords.find((r) => r.id === recordId);
+        if (!item) return;
+
+        if (!gMap) {
+          navigateTo("detail", { recordId });
+          return;
+        }
+
+        const pos = getRecordLatLng(item);
+        gMap.panTo(pos);
+        gMap.setZoom(11);
+
+        const found = heritageMarkers.find((entry) => entry.item.id === recordId);
+        if (found) {
+          openHeritageMarkerInfoWindow(item, found.marker);
+        }
+      }
+
+      function fitAllHeritageMarkers() {
+        if (!gMap || typeof window.google === "undefined" || !window.google.maps) return;
+        const bounds = new google.maps.LatLngBounds();
+        let hasPoint = false;
+
+        heritageMarkers.forEach(({ marker }) => {
+          bounds.extend(marker.getPosition());
+          hasPoint = true;
+        });
+
+        if (currentUserPos) {
+          bounds.extend(currentUserPos);
+          hasPoint = true;
+        }
+
+        if (hasPoint) {
+          gMap.fitBounds(bounds);
+        }
+      }
+
+      function updateUserGpsOnMap(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = Math.round(position.coords.accuracy || 0);
+        currentUserPos = { lat, lng };
+
+        const statusEl = document.getElementById("gpsStatusText");
+        let nearestText = "";
+        if (db.CulturalRecords.length) {
+          let nearest = null;
+          let minDist = Infinity;
+          db.CulturalRecords.forEach((rec) => {
+            const rPos = getRecordLatLng(rec);
+            const d = calculateDistanceKm(lat, lng, rPos.lat, rPos.lng);
+            if (d < minDist) {
+              minDist = d;
+              nearest = rec;
+            }
+          });
+          if (nearest) {
+            nearestText = ` • Terdekat: <strong>${escapeHtml(nearest.name)}</strong> (± ${minDist.toFixed(1)} km)`;
+          }
+        }
+
+        if (statusEl) {
+          statusEl.innerHTML = `
+            <span class="gps-pulse-dot"></span>
+            <strong class="text-emerald-700 dark:text-emerald-300">GPS Aktif:</strong>
+            <span>${lat.toFixed(5)}, ${lng.toFixed(5)} (akurasi ±${accuracy} m)${nearestText}</span>`;
+        }
+
+        renderMapQuickPills();
+
+        if (!gMap || typeof window.google === "undefined" || !window.google.maps) return;
+
+        if (!userGpsMarker) {
+          userGpsMarker = new google.maps.Marker({
+            position: currentUserPos,
+            map: gMap,
+            title: "Lokasi GPS Anda (Real-Time)",
+            zIndex: 999,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 9,
+              fillColor: "#0284C7",
+              fillOpacity: 1,
+              strokeColor: "#FFFFFF",
+              strokeWeight: 2.5
+            }
+          });
+
+          userAccuracyCircle = new google.maps.Circle({
+            strokeColor: "#0284C7",
+            strokeOpacity: 0.35,
+            strokeWeight: 1,
+            fillColor: "#0284C7",
+            fillOpacity: 0.12,
+            map: gMap,
+            center: currentUserPos,
+            radius: position.coords.accuracy || 50
+          });
+        } else {
+          userGpsMarker.setPosition(currentUserPos);
+          if (userAccuracyCircle) {
+            userAccuracyCircle.setCenter(currentUserPos);
+            userAccuracyCircle.setRadius(position.coords.accuracy || 50);
+          }
+        }
+
+        if (!hasCenteredInitialGps) {
+          gMap.panTo(currentUserPos);
+          gMap.setZoom(11);
+          hasCenteredInitialGps = true;
+        }
+      }
+
+      function toggleRealtimeGpsTracking() {
+        const btnTrack = document.getElementById("btnToggleGpsTrack");
+        const btnCenter = document.getElementById("btnCenterUserGps");
+        const statusEl = document.getElementById("gpsStatusText");
+
+        if (gpsWatchId !== null) {
+          navigator.geolocation.clearWatch(gpsWatchId);
+          gpsWatchId = null;
+          hasCenteredInitialGps = false;
+          if (btnTrack) btnTrack.textContent = "Lacak Lokasi Saya (Real-Time)";
+          if (btnCenter) btnCenter.classList.add("hidden");
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="font-semibold text-heritage dark:text-goldLight">Status GPS:</span> <span>Pelacakan lokasi real-time dihentikan.</span>`;
+          }
+          addToast("Pelacakan GPS real-time dihentikan.");
+          return;
+        }
+
+        if (!("geolocation" in navigator)) {
+          addToast("Perangkat atau peramban Anda tidak mendukung pelacakan GPS.", true);
+          return;
+        }
+
+        if (btnTrack) btnTrack.textContent = "Hentikan Pelacakan GPS";
+        if (btnCenter) btnCenter.classList.remove("hidden");
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="font-semibold text-amber-700 dark:text-amber-300">Status GPS:</span> <span>Mencari sinyal satelit GPS perangkat Anda...</span>`;
+        }
+
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            updateUserGpsOnMap(pos);
+          },
+          (err) => {
+            const msgMap = {
+              1: "Izin akses lokasi ditolak oleh pengguna.",
+              2: "Sinyal lokasi tidak tersedia saat ini.",
+              3: "Waktu permintaan sinyal GPS habis."
+            };
+            const errMsg = msgMap[err.code] || "Gagal membaca lokasi GPS.";
+            if (statusEl) {
+              statusEl.innerHTML = `<span class="font-semibold text-terracotta">Kendala GPS:</span> <span>${errMsg}</span>`;
+            }
+            addToast(errMsg, true);
+          },
+          {
+            enableHighAccuracy: true,
+            maximumAge: 3000,
+            timeout: 15000
+          }
+        );
+
+        addToast("Pelacakan lokasi GPS real-time diaktifkan.");
+      }
+
+      window.onGoogleMapsApiLoaded = function () {
+        if (currentRoute === "jelajahi") {
+          initGoogleHeritageMap();
+        }
+      };
 
       // ==================== ROUTING & RENDERING ====================
       function navigateTo(routeName, options = {}) {
@@ -2489,7 +2956,11 @@
       function renderCurrentRouteView() {
         const renderers = {
           beranda: renderHomeFeatured,
-          jelajahi: () => { populateProvinceFilter(); renderCatalog(); renderMapPins(); },
+          jelajahi: () => {
+            populateProvinceFilter();
+            renderCatalog();
+            initGoogleHeritageMap();
+          },
           detail: () => renderDetailPage(selectedDetailId),
           dokumentasi: renderRecentDocsMiniList,
           komunitas: renderCommunityGovernance,
@@ -2521,6 +2992,7 @@
         const user = db.currentUser;
         const isGuest = user.role === "visitor";
         document.getElementById("guestAuthButtons")?.classList.toggle("hidden", !isGuest);
+        document.getElementById("mobileDrawerAuth")?.classList.toggle("hidden", !isGuest);
         document.getElementById("loggedInUserMenu")?.classList.toggle("hidden", isGuest);
 
         const navUserName = document.getElementById("navUserName");
@@ -2661,7 +3133,7 @@
                 ${perm ? `
                   <div class="mt-2.5">
                     <label class="text-xs font-bold block mb-1">Tingkat Akses Komunitas:</label>
-                    <select class="access-level-select px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-xs" data-perm-id="${escapeHtml(perm.id)}">
+                    <select class="access-level-select w-full sm:w-auto px-2.5 py-1.5 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#162E27] text-xs" data-perm-id="${escapeHtml(perm.id)}">
                       <option value="Publik" ${perm.accessLevel === "Publik" ? "selected" : ""}>Publik</option>
                       <option value="Terbatas" ${perm.accessLevel === "Terbatas" ? "selected" : ""}>Terbatas</option>
                       <option value="Terkendali Komunitas" ${perm.accessLevel === "Terkendali Komunitas" ? "selected" : ""}>Terkendali Komunitas</option>
@@ -2832,7 +3304,8 @@
             image: CATEGORY_IMAGES[category] || "assets/tari-saman.svg", mediaUrl: "",
             contributor: db.currentUser.name, source: `Dokumentasi Lapangan ${community}`,
             consentStatus: "Disetujui Pemangku Adat Setempat", verificationStatus: "Menunggu Verifikasi",
-            accessLevel, dateAdded: today, coords: { x: 10.5, y: 20.5 }
+            accessLevel, dateAdded: today,
+            geo: PROVINCE_LAT_LNG[province] || { lat: 5.5483, lng: 95.3238 }
           });
           db.VerificationRecords.unshift({
             id: generateId("ver"), recordId: newId, status: "Menunggu Verifikasi",
@@ -2935,8 +3408,11 @@
                   ? "Ringkasan umum tersedia. Detail pengetahuan budaya ini dibatasi oleh komunitas pemilik dan memerlukan persetujuan akses."
                   : escapeHtml(item.summary)}
               </p>
-              <div class="mb-3.5">
+              <div class="mb-3.5 flex items-center justify-between gap-2 flex-wrap">
                 <span class="badge ${getAccessBadgeClass(item.accessLevel)}">Akses: ${escapeHtml(item.accessLevel)}</span>
+                <button type="button" class="text-xs font-bold text-heritage dark:text-goldLight underline cursor-pointer bg-transparent border-0" data-jump-map="${escapeHtml(item.id)}">
+                  Lihat di Peta
+                </button>
               </div>
               <div class="card-footer-row">
                 <button type="button" class="btn-primary-sm" data-record-id="${escapeHtml(item.id)}">Pelajari</button>
@@ -2982,7 +3458,7 @@
         if ("IntersectionObserver" in window) {
           const obs = new IntersectionObserver((entries) => {
             if (entries.some((e) => e.isIntersecting)) { run(); obs.disconnect(); }
-          }, { threshold: 0.2 });
+          }, { threshold: 0.15 });
           obs.observe(section);
         } else run();
       }
@@ -3025,15 +3501,8 @@
         grid.innerHTML = list.length
           ? list.map(createCulturalCardHTML).join("")
           : `<div class="empty-state-box"><h3>Tidak ditemukan warisan budaya yang sesuai filter</h3></div>`;
-      }
 
-      function renderMapPins() {
-        const overlay = document.getElementById("mapPinsOverlay");
-        if (!overlay) return;
-        overlay.innerHTML = db.CulturalRecords.map((item) => `
-          <button type="button" class="map-pin-btn" style="left:${item.coords?.x ?? 20}%; top:${item.coords?.y ?? 40}%;" data-record-id="${escapeHtml(item.id)}" title="${escapeHtml(item.name)} (${escapeHtml(item.province)})">
-            • ${escapeHtml(item.name.split(" ").slice(0, 2).join(" "))}
-          </button>`).join("");
+        renderHeritageMapMarkers(list);
       }
 
       function renderDetailPage(recordId) {
@@ -3047,10 +3516,11 @@
         const fallbackImg = CATEGORY_IMAGES[item.category] || "assets/tari-saman.svg";
         const isRestricted = item.accessLevel !== "Publik" && db.currentUser.role !== "community";
         const inWs = db.currentUser.role !== "visitor";
+        const pos = getRecordLatLng(item);
 
         container.innerHTML = `
           <div class="mb-5">
-            <button type="button" class="btn btn-outline ws-btn-dark-text" data-route="${inWs ? "dashboard" : "jelajahi"}">
+            <button type="button" class="btn btn-outline ws-btn-dark-text w-full sm:w-auto" data-route="${inWs ? "dashboard" : "jelajahi"}">
               ${inWs ? "← Kembali ke Ruang Kerja" : "← Kembali ke Jelajahi Budaya"}
             </button>
           </div>
@@ -3064,17 +3534,18 @@
                 <span class="badge ${getVerificationBadgeClass(item.verificationStatus)}">${escapeHtml(item.verificationStatus)}</span>
                 <span class="badge ${getAccessBadgeClass(item.accessLevel)}">Akses: ${escapeHtml(item.accessLevel)}</span>
               </div>
-              <h1 class="text-3xl font-bold mb-1">${escapeHtml(item.name)}</h1>
-              <p class="card-region text-sm mb-4">Lokasi Asal: ${escapeHtml(item.regency)}, Provinsi ${escapeHtml(item.province)}</p>
-              <p class="mb-4">${escapeHtml(item.summary)}</p>
-              <div class="bg-cream dark:bg-[#0D1E19] p-4 rounded-xl border border-black/10 dark:border-white/10 text-sm mb-5 space-y-1">
+              <h1 class="text-2xl sm:text-3xl font-bold mb-1">${escapeHtml(item.name)}</h1>
+              <p class="card-region text-xs sm:text-sm mb-4">Lokasi Asal: ${escapeHtml(item.regency)}, Provinsi ${escapeHtml(item.province)} (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})</p>
+              <p class="mb-4 text-sm sm:text-base">${escapeHtml(item.summary)}</p>
+              <div class="bg-cream dark:bg-[#0D1E19] p-3.5 sm:p-4 rounded-xl border border-black/10 dark:border-white/10 text-xs sm:text-sm mb-5 space-y-1.5">
                 <div><strong>Komunitas Pemilik:</strong> ${escapeHtml(item.communityName)}</div>
                 <div><strong>Kontributor Pencatat:</strong> ${escapeHtml(item.contributor)}</div>
                 <div><strong>Sumber Informasi:</strong> ${escapeHtml(item.source)}</div>
                 <div><strong>Status Izin Dokumentasi:</strong> ${escapeHtml(item.consentStatus)}</div>
               </div>
-              <div class="flex gap-2.5 flex-wrap">
+              <div class="flex flex-col sm:flex-row gap-2.5 flex-wrap">
                 <button type="button" class="btn-outline-sm ws-btn-dark-text" data-bookmark-id="${escapeHtml(item.id)}">${isBookmarked ? "★ Tersimpan di Favorit" : "☆ Simpan ke Favorit"}</button>
+                <button type="button" class="btn-outline-sm ws-btn-dark-text" data-jump-map="${escapeHtml(item.id)}">Lihat Titik di Peta</button>
                 <button type="button" class="btn-outline-sm ws-btn-dark-text" id="btnShareRecord" data-name="${escapeHtml(item.name)}">Bagikan Tautan</button>
                 ${isRestricted
                   ? `<button type="button" class="btn-gold-sm" id="btnRequestAccessModal" data-record-id="${escapeHtml(item.id)}">Ajukan Permohonan Akses</button>`
@@ -3084,17 +3555,17 @@
           </div>
           ${isRestricted ? `
             <div class="restricted-lock-box">
-              <h3 class="text-xl font-bold">Konten Detail Dilindungi Ketentuan Akses Komunitas (${escapeHtml(item.accessLevel)})</h3>
-              <p class="my-2.5">Sesuai keputusan <strong>${escapeHtml(item.communityName)}</strong>, rincian mendalam pada arsip ini memerlukan persetujuan komunitas pemilik.</p>
-              <button type="button" class="btn btn-primary" id="btnRequestAccessModalBottom" data-record-id="${escapeHtml(item.id)}">Ajukan Permohonan Akses ke Komunitas</button>
+              <h3 class="text-lg sm:text-xl font-bold">Konten Detail Dilindungi Ketentuan Akses Komunitas (${escapeHtml(item.accessLevel)})</h3>
+              <p class="my-2.5 text-sm sm:text-base">Sesuai keputusan <strong>${escapeHtml(item.communityName)}</strong>, rincian mendalam pada arsip ini memerlukan persetujuan komunitas pemilik.</p>
+              <button type="button" class="btn btn-primary w-full sm:w-auto" id="btnRequestAccessModalBottom" data-record-id="${escapeHtml(item.id)}">Ajukan Permohonan Akses ke Komunitas</button>
             </div>` : `
             <div class="form-grid-2 mt-6">
-              <div class="card-panel"><h3 class="text-lg font-bold">Sejarah &amp; Latar Belakang</h3><p class="mt-2.5">${escapeHtml(item.history)}</p></div>
-              <div class="card-panel"><h3 class="text-lg font-bold">Nilai &amp; Makna Budaya</h3><p class="mt-2.5">${escapeHtml(item.meaning)}</p></div>
+              <div class="card-panel"><h3 class="text-lg font-bold">Sejarah &amp; Latar Belakang</h3><p class="mt-2.5 text-sm sm:text-base">${escapeHtml(item.history)}</p></div>
+              <div class="card-panel"><h3 class="text-lg font-bold">Nilai &amp; Makna Budaya</h3><p class="mt-2.5 text-sm sm:text-base">${escapeHtml(item.meaning)}</p></div>
             </div>
             <div class="card-panel mt-6">
               <h3 class="text-lg font-bold">Dokumentasi Multimedia &amp; Ketentuan Pemanfaatan</h3>
-              <p class="mt-2">${item.mediaUrl
+              <p class="mt-2 text-sm sm:text-base break-words">${item.mediaUrl
                 ? `Tautan Arsip Audiovisual Komunitas: <a href="${escapeHtml(item.mediaUrl)}" target="_blank" rel="noopener" class="text-heritage dark:text-goldLight underline">${escapeHtml(item.mediaUrl)}</a>`
                 : "Dokumentasi visual tersimpan pada repositori. Pengambilan rekaman resolusi tinggi memerlukan permohonan pemanfaatan kepada komunitas pemilik."}</p>
             </div>`}`;
@@ -3138,11 +3609,11 @@
         if (!box) return;
         box.innerHTML = db.CulturalRecords.slice(0, 5).map((doc) => `
           <div class="py-2.5 border-b border-black/10 dark:border-white/10 flex justify-between items-center gap-2">
-            <div>
-              <strong class="text-sm block">${escapeHtml(doc.name)}</strong>
-              <small class="muted-text">${escapeHtml(doc.province)} • ${escapeHtml(doc.category)}</small>
+            <div class="min-w-0">
+              <strong class="text-sm block truncate">${escapeHtml(doc.name)}</strong>
+              <small class="muted-text block truncate">${escapeHtml(doc.province)} • ${escapeHtml(doc.category)}</small>
             </div>
-            <span class="badge ${getVerificationBadgeClass(doc.verificationStatus)}">${escapeHtml(doc.verificationStatus)}</span>
+            <span class="badge shrink-0 ${getVerificationBadgeClass(doc.verificationStatus)}">${escapeHtml(doc.verificationStatus)}</span>
           </div>`).join("");
       }
 
@@ -3186,12 +3657,10 @@
         const saveRecord = (imageDataUrl) => {
           const newId = generateId("cul");
           const today = nowFormatted().slice(0, 10);
-          const coordsMap = {
-            "Aceh": { x: 10.2, y: 20.0 }, "Sumatera Utara": { x: 14.5, y: 31.0 },
-            "Sumatera Barat": { x: 18.0, y: 46.0 }, "Jawa Barat": { x: 31.0, y: 73.0 },
-            "Jawa Tengah": { x: 37.5, y: 75.5 }, "DI Yogyakarta": { x: 36.2, y: 77.2 },
-            "Jawa Timur": { x: 42.5, y: 76.5 }, "Bali": { x: 48.0, y: 80.5 }, "Sulawesi Selatan": { x: 58.5, y: 56.0 }
-          };
+          const defaultGeo = PROVINCE_LAT_LNG[fields.province] || { lat: 4.6951, lng: 96.7494 };
+          const geoPoint = currentUserPos
+            ? { lat: currentUserPos.lat, lng: currentUserPos.lng }
+            : { lat: defaultGeo.lat + (Math.random() - 0.5) * 0.08, lng: defaultGeo.lng + (Math.random() - 0.5) * 0.08 };
 
           db.CulturalRecords.unshift({
             id: newId, name: fields.name, category: fields.category, province: fields.province,
@@ -3200,7 +3669,7 @@
             image: imageDataUrl || CATEGORY_IMAGES[fields.category] || "assets/tari-saman.svg",
             mediaUrl: fields.mediaUrl, contributor: fields.contributor, source: fields.source,
             consentStatus: fields.consentStatus, verificationStatus: "Menunggu Verifikasi",
-            accessLevel: fields.accessLevel, dateAdded: today, coords: coordsMap[fields.province] || { x: 25, y: 50 }
+            accessLevel: fields.accessLevel, dateAdded: today, geo: geoPoint
           });
           db.VerificationRecords.unshift({
             id: generateId("ver"), recordId: newId, status: "Menunggu Verifikasi",
@@ -3251,7 +3720,7 @@
           notice.innerHTML = isComm
             ? `<span><strong>Otoritas Pemeriksa Aktif:</strong> Anda masuk sebagai <em>${escapeHtml(db.currentUser.name)}</em> dan berwenang penuh memverifikasi dokumentasi.</span>`
             : `<span><strong>Catatan Hak Akses:</strong> Saat ini Anda masuk sebagai <em>${escapeHtml(db.currentUser.roleLabel)}</em>. Masuklah sebagai <strong>Verifikator / Majelis Adat</strong> untuk mengambil keputusan verifikasi.</span>
-               <button type="button" class="btn-gold-sm" id="btnQuickSwitchCommunity">Masuk sebagai Verifikator</button>`;
+               <button type="button" class="btn-gold-sm shrink-0" id="btnQuickSwitchCommunity">Masuk sebagai Verifikator</button>`;
         }
 
         if (statsRow) {
@@ -3276,15 +3745,15 @@
           const vRec = db.VerificationRecords.find((v) => v.recordId === rec.id) || {};
           return `
             <div class="verif-item-card">
-              <div class="flex-1 min-w-[250px]">
-                <div class="flex gap-2 items-center flex-wrap mb-1.5">
+              <div class="flex-1 min-w-0">
+                <div class="flex gap-1.5 items-center flex-wrap mb-1.5">
                   <span class="badge ${getVerificationBadgeClass(rec.verificationStatus)}">${escapeHtml(rec.verificationStatus)}</span>
                   <span class="badge badge-cat">${escapeHtml(rec.category)}</span>
-                  <span class="muted-text">${escapeHtml(rec.regency)}, ${escapeHtml(rec.province)}</span>
+                  <span class="muted-text text-xs">${escapeHtml(rec.regency)}, ${escapeHtml(rec.province)}</span>
                 </div>
-                <h4 class="text-lg font-bold">${escapeHtml(rec.name)}</h4>
+                <h4 class="text-base sm:text-lg font-bold">${escapeHtml(rec.name)}</h4>
                 <p class="muted-text my-1">Komunitas: <strong>${escapeHtml(rec.communityName)}</strong> • Kontributor: ${escapeHtml(rec.contributor)}</p>
-                <p class="text-[0.83rem] text-[#4F625B] dark:text-[#B9C8C2]">
+                <p class="text-[0.81rem] sm:text-[0.83rem] text-[#4F625B] dark:text-[#B9C8C2]">
                   Pemeriksa: <strong>${escapeHtml(vRec.reviewer || "-")}</strong> (${escapeHtml(vRec.timestamp || rec.dateAdded)})
                   ${vRec.note ? `<br/>Catatan: <em>"${escapeHtml(vRec.note)}"</em>` : ""}
                 </p>
@@ -3310,12 +3779,12 @@
 
         if (newStatus === "Terverifikasi") {
           openModal("actionModal", `Konfirmasi Verifikasi: ${rec.name}`, `
-            <p class="mb-4">Apakah perwakilan <strong>${escapeHtml(rec.communityName)}</strong> mengonfirmasi keakuratan dokumentasi <strong>${escapeHtml(rec.name)}</strong>?</p>
+            <p class="mb-4 text-sm">Apakah perwakilan <strong>${escapeHtml(rec.communityName)}</strong> mengonfirmasi keakuratan dokumentasi <strong>${escapeHtml(rec.name)}</strong>?</p>
             <div class="form-field">
               <label for="verifNoteInput">Catatan Verifikasi Komunitas (Opsional)</label>
               <input type="text" id="verifNoteInput" value="Informasi budaya telah diperiksa dan disetujui oleh perwakilan komunitas." />
             </div>
-            <div class="flex justify-end gap-2.5 mt-4">
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 mt-4">
               <button type="button" class="btn-outline-sm ws-btn-dark-text" data-close-modal="actionModal">Batal</button>
               <button type="button" class="btn btn-primary" id="btnConfirmVerifSubmit">Sahkan Terverifikasi</button>
             </div>`);
@@ -3372,15 +3841,15 @@
             <td><strong>${escapeHtml(perm.recordName)}</strong></td>
             <td>${escapeHtml(perm.communityName)}</td>
             <td>
-              <select class="access-level-select px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-sm" data-perm-id="${escapeHtml(perm.id)}">
+              <select class="access-level-select px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/15 bg-cream dark:bg-[#0D1E19] text-xs sm:text-sm" data-perm-id="${escapeHtml(perm.id)}">
                 <option value="Publik" ${perm.accessLevel === "Publik" ? "selected" : ""}>Publik</option>
                 <option value="Terbatas" ${perm.accessLevel === "Terbatas" ? "selected" : ""}>Terbatas</option>
                 <option value="Terkendali Komunitas" ${perm.accessLevel === "Terkendali Komunitas" ? "selected" : ""}>Terkendali Komunitas</option>
               </select>
             </td>
             <td><span class="badge ${getAccessBadgeClass(perm.accessLevel)}">${escapeHtml(perm.consentStatus)}</span></td>
-            <td>${escapeHtml(perm.updatedAt)}</td>
-            <td class="table-actions-cell"><button type="button" class="btn-outline-sm ws-btn-dark-text" data-record-id="${escapeHtml(perm.recordId)}">Cek Halaman</button></td>
+            <td class="whitespace-nowrap">${escapeHtml(perm.updatedAt)}</td>
+            <td class="table-actions-cell"><button type="button" class="btn-outline-sm ws-btn-dark-text whitespace-nowrap" data-record-id="${escapeHtml(perm.recordId)}">Cek Halaman</button></td>
           </tr>`).join("");
       }
 
@@ -3424,12 +3893,12 @@
             ? db.UtilizationRequests.map((req) => `
               <div class="util-card">
                 <div class="flex justify-between gap-2 flex-wrap mb-1">
-                  <strong>${escapeHtml(req.recordName)}</strong>
+                  <strong class="text-sm sm:text-base">${escapeHtml(req.recordName)}</strong>
                   <span class="badge ${req.status === "Disetujui" ? "badge-verified" : req.status === "Ditolak" ? "badge-rejected" : "badge-pending"}">${escapeHtml(req.status)}</span>
                 </div>
-                <p class="text-[0.84rem]">Pemohon: <strong>${escapeHtml(req.applicant)}</strong> (${escapeHtml(req.organization)})</p>
-                <p class="text-[0.83rem] text-[#4F625B] dark:text-[#B9C8C2]">Tujuan: ${escapeHtml(req.purpose)} • Durasi: ${escapeHtml(req.duration)}</p>
-                <p class="text-[0.83rem] mt-1"><strong>Rencana Manfaat:</strong> ${escapeHtml(req.benefitProposal)}</p>
+                <p class="text-[0.82rem] sm:text-[0.84rem]">Pemohon: <strong>${escapeHtml(req.applicant)}</strong> (${escapeHtml(req.organization)})</p>
+                <p class="text-[0.8rem] sm:text-[0.83rem] text-[#4F625B] dark:text-[#B9C8C2]">Tujuan: ${escapeHtml(req.purpose)} • Durasi: ${escapeHtml(req.duration)}</p>
+                <p class="text-[0.8rem] sm:text-[0.83rem] mt-1"><strong>Rencana Manfaat:</strong> ${escapeHtml(req.benefitProposal)}</p>
                 ${req.decisionNote ? `<p class="text-xs text-heritage dark:text-goldLight mt-1">Keputusan: ${escapeHtml(req.decisionNote)}</p>` : ""}
                 <div class="flex gap-2 flex-wrap mt-3">
                   <button type="button" class="btn-primary-sm" data-util-decision="Disetujui" data-util-id="${escapeHtml(req.id)}">Setujui</button>
@@ -3445,13 +3914,13 @@
           benList.innerHTML = db.BenefitAgreements.length
             ? db.BenefitAgreements.map((ben) => `
               <div class="benefit-card">
-                <div class="flex justify-between gap-2">
-                  <strong>${escapeHtml(ben.recordName)}</strong>
+                <div class="flex justify-between gap-2 flex-wrap mb-1">
+                  <strong class="text-sm sm:text-base">${escapeHtml(ben.recordName)}</strong>
                   <span class="badge badge-verified">Kesepakatan Tercatat</span>
                 </div>
-                <p class="text-[0.84rem] mt-1"><strong>Komunitas Penerima:</strong> ${escapeHtml(ben.recipientCommunity)}</p>
-                <p class="text-[0.84rem]"><strong>Bentuk Manfaat:</strong> ${escapeHtml(ben.benefitType)}</p>
-                <p class="text-xs text-[#4F625B] dark:text-[#B9C8C2]">Ketentuan: ${escapeHtml(ben.terms)} (${escapeHtml(ben.duration)})</p>
+                <p class="text-[0.82rem] sm:text-[0.84rem] mt-1"><strong>Komunitas Penerima:</strong> ${escapeHtml(ben.recipientCommunity)}</p>
+                <p class="text-[0.82rem] sm:text-[0.84rem]"><strong>Bentuk Manfaat:</strong> ${escapeHtml(ben.benefitType)}</p>
+                <p class="text-xs text-[#4F625B] dark:text-[#B9C8C2] mt-1">Ketentuan: ${escapeHtml(ben.terms)} (${escapeHtml(ben.duration)})</p>
               </div>`).join("")
             : `<p class="muted-text">Belum ada catatan kesepakatan manfaat.</p>`;
         }
@@ -3529,33 +3998,38 @@
         } else {
           req.status = decision;
           req.decisionNote = decision === "Ditolak"
-            ? "Ditolak oleh komunitas karena tidak selaras dengan ketentuan perlindungan adat."
-            : "Pemohon diminta memperjelas skema manfaat bagi komunitas.";
+            ? "Ditolak oleh komunitas karena belum sesuai dengan ketentuan adat/pemanfaatan."
+            : "Perlu penyesuaian rencana manfaat atau rincian bentuk pemanfaatan.";
           saveDatabase();
-          addNotification(`Status permohonan pemanfaatan '${req.recordName}' diubah menjadi ${decision}.`);
-          addActivityLog(`Permohonan pemanfaatan '${req.recordName}' (${req.applicant}) ditandai: ${decision}.`);
+          addNotification(`Status permohonan '${req.recordName}' diperbarui menjadi '${decision}'.`);
+          addActivityLog(`Permohonan pemanfaatan '${req.recordName}' ditandai '${decision}'.`);
           if (currentRoute === "dashboard") renderWorkspaceUtilization();
           else renderUtilizationSection();
-          addToast(`Status permohonan diperbarui menjadi ${decision}.`);
+          addToast(`Permohonan diperbarui menjadi ${decision}.`);
         }
       }
 
-      // ==================== LEARNING, QUIZ, CHARTS & DASHBOARD ====================
+      // ==================== LEARNING & QUIZ ====================
       function renderLearningPage() {
         const grid = document.getElementById("learningMaterialsGrid");
         if (!grid) return;
         const permittedIds = new Set(db.CulturalRecords.filter((r) => r.accessLevel === "Publik").map((r) => r.id));
         const available = db.LearningMaterials.filter((m) => permittedIds.has(m.recordId));
-        const filtered = learningSelectedCategory === "Semua" ? available : available.filter((m) => m.category === learningSelectedCategory);
 
         const doneCount = available.filter((m) => db.completedModules.includes(m.id)).length;
-        const pct = available.length ? Math.round((doneCount / available.length) * 100) : 0;
+        const totalCount = available.length;
+        const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
         const progText = document.getElementById("learningProgressText");
         const progBar = document.getElementById("learningProgressBar");
         const progPct = document.getElementById("learningProgressPercent");
-        if (progText) progText.textContent = `${doneCount} dari ${available.length} modul berizin terbuka selesai dipelajari`;
+        if (progText) progText.textContent = `${doneCount} dari ${totalCount} modul selesai dipelajari`;
         if (progBar) progBar.style.width = `${pct}%`;
         if (progPct) progPct.textContent = `${pct}%`;
+
+        const filtered = learningSelectedCategory === "Semua"
+          ? available
+          : available.filter((m) => m.category === learningSelectedCategory);
 
         grid.innerHTML = filtered.length
           ? filtered.map((mod) => {
@@ -3563,185 +4037,258 @@
               return `
                 <article class="card-panel flex flex-col justify-between">
                   <div>
-                    <div class="flex justify-between gap-2 mb-3">
+                    <div class="flex justify-between gap-2 mb-2.5">
                       <span class="badge badge-cat">${escapeHtml(mod.category)}</span>
                       <span class="badge ${isDone ? "badge-verified" : "badge-access-public"}">${isDone ? "✓ Selesai" : escapeHtml(mod.duration)}</span>
                     </div>
-                    <h3 class="text-xl font-bold mb-1.5">${escapeHtml(mod.title)}</h3>
+                    <h3 class="text-base sm:text-lg font-bold mb-1.5">${escapeHtml(mod.title)}</h3>
                     <p class="muted-text mb-4">${escapeHtml(mod.summary)}</p>
                   </div>
-                  <div class="flex gap-2 flex-wrap pt-3.5 border-t border-black/10 dark:border-white/10">
+                  <div class="flex gap-2 flex-wrap pt-3 border-t border-black/10 dark:border-white/10">
                     <button type="button" class="btn-primary-sm" data-open-module="${escapeHtml(mod.id)}">Baca Materi</button>
                     <button type="button" class="btn-outline-sm ws-btn-dark-text" data-toggle-module="${escapeHtml(mod.id)}">${isDone ? "Batalkan Selesai" : "Tandai Selesai"}</button>
                   </div>
                 </article>`;
             }).join("")
-          : `<div class="empty-state-box"><h4>Belum ada modul pembelajaran pada kategori ini</h4></div>`;
+          : `<div class="empty-state-box"><h4>Belum ada modul pada topik ini</h4></div>`;
 
-        renderQuiz();
+        renderQuizSection();
       }
 
-      function renderQuiz() {
+      function openLearningModuleModal(modId) {
+        const mod = db.LearningMaterials.find((m) => m.id === modId);
+        if (!mod) return;
+        const isDone = db.completedModules.includes(mod.id);
+        openModal("actionModal", mod.title, `
+          <div class="flex gap-2 flex-wrap mb-3.5">
+            <span class="badge badge-cat">${escapeHtml(mod.category)}</span>
+            <span class="badge badge-access-public">Durasi: ${escapeHtml(mod.duration)}</span>
+            <span class="badge badge-verified">Tingkat: ${escapeHtml(mod.level)}</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed">${escapeHtml(mod.content)}</p>
+          <div class="flex flex-col sm:flex-row justify-between gap-2.5 mt-6 pt-4 border-t border-black/10 dark:border-white/10">
+            <button type="button" class="btn-outline-sm ws-btn-dark-text" data-record-id="${escapeHtml(mod.recordId)}">Lihat Arsip Budaya Terkait</button>
+            <button type="button" class="btn btn-primary" id="btnModalCompleteModule" data-mod-id="${escapeHtml(mod.id)}">${isDone ? "Sudah Ditandai Selesai" : "Tandai Modul Selesai"}</button>
+          </div>`);
+
+        document.getElementById("btnModalCompleteModule").addEventListener("click", () => {
+          toggleCompleteModule(mod.id);
+          closeModal("actionModal");
+        });
+      }
+
+      function toggleCompleteModule(modId) {
+        const idx = db.completedModules.indexOf(modId);
+        if (idx >= 0) { db.completedModules.splice(idx, 1); addToast("Status selesai modul dibatalkan."); }
+        else { db.completedModules.push(modId); addActivityLog(`Menyelesaikan modul pembelajaran '${modId}'.`); addToast("Modul pembelajaran ditandai selesai."); }
+        saveDatabase();
+        if (currentRoute === "dashboard") renderWorkspaceLearning();
+        else renderLearningPage();
+      }
+
+      function renderQuizSection() {
         const container = document.getElementById("quizContainer");
-        const badge = document.getElementById("quizBestScoreBadge");
+        const bestBadge = document.getElementById("quizBestScoreBadge");
         if (!container) return;
-        if (badge) {
-          badge.textContent = db.quizBestScore !== null
+        if (bestBadge) {
+          bestBadge.textContent = db.quizBestScore !== null
             ? `Skor Terbaik: ${db.quizBestScore} / ${QUIZ_QUESTIONS.length}`
             : "Skor Terbaik: Belum dicoba";
         }
         container.innerHTML = `
           <form id="culturalQuizForm">
-            ${QUIZ_QUESTIONS.map((item, idx) => `
+            ${QUIZ_QUESTIONS.map((item, qIdx) => `
               <div class="quiz-question-box">
-                <strong>${idx + 1}. ${escapeHtml(item.q)}</strong>
+                <strong class="text-sm sm:text-base">${qIdx + 1}. ${escapeHtml(item.q)}</strong>
                 <div class="quiz-options">
-                  ${item.options.map((opt, optIdx) => `
+                  ${item.options.map((opt, oIdx) => `
                     <label class="quiz-option-label">
-                      <input type="radio" name="q_${idx}" value="${optIdx}" required />
+                      <input type="radio" name="q_${qIdx}" value="${oIdx}" class="mt-0.5 shrink-0" />
                       <span>${escapeHtml(opt)}</span>
                     </label>`).join("")}
                 </div>
               </div>`).join("")}
-            <button type="submit" class="btn btn-primary">Periksa Jawaban Kuis</button>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mt-4">
+              <button type="submit" class="btn btn-gold">Kirim Jawaban Kuis</button>
+              <div id="quizResultBox" class="font-bold text-xs sm:text-sm"></div>
+            </div>
           </form>`;
 
         document.getElementById("culturalQuizForm").addEventListener("submit", (e) => {
           e.preventDefault();
-          let score = 0;
+          let correct = 0;
           QUIZ_QUESTIONS.forEach((item, idx) => {
             const chosen = document.querySelector(`input[name="q_${idx}"]:checked`);
-            if (chosen && parseInt(chosen.value, 10) === item.answer) score++;
+            if (chosen && parseInt(chosen.value, 10) === item.answer) correct += 1;
           });
-          if (db.quizBestScore === null || score > db.quizBestScore) {
-            db.quizBestScore = score;
-            saveDatabase();
-          }
-          addActivityLog(`Pengguna menyelesaikan Kuis Budaya dengan skor ${score}/${QUIZ_QUESTIONS.length}.`);
-          addToast(`Skor Anda: ${score} dari ${QUIZ_QUESTIONS.length} jawaban benar!`);
-          renderQuiz();
+          if (db.quizBestScore === null || correct > db.quizBestScore) db.quizBestScore = correct;
+          saveDatabase();
+          const resBox = document.getElementById("quizResultBox");
+          if (resBox) resBox.innerHTML = `<span class="text-heritage dark:text-goldLight">Skor Anda: ${correct} dari ${QUIZ_QUESTIONS.length} jawaban benar.</span>`;
+          if (bestBadge) bestBadge.textContent = `Skor Terbaik: ${db.quizBestScore} / ${QUIZ_QUESTIONS.length}`;
+          addToast(`Kuis selesai: skor ${correct}/${QUIZ_QUESTIONS.length}`);
         });
       }
 
+      // ==================== USER WORKSPACE & CHARTS ====================
+      function renderUserDashboard() {
+        const user = db.currentUser;
+        document.getElementById("dashUserName").textContent = user.name;
+        document.getElementById("dashAvatarInitial").textContent = (user.name || "HC").slice(0, 2).toUpperCase();
+        document.getElementById("dashUserRoleBadge").textContent = user.roleLabel;
+        document.getElementById("dashWelcomeTitle").textContent = `Selamat Datang, ${user.name}`;
+
+        const pendingVerif = db.CulturalRecords.filter((r) => r.verificationStatus === "Menunggu Verifikasi").length;
+        const verifiedCount = db.CulturalRecords.filter((r) => r.verificationStatus === "Terverifikasi").length;
+        const pendingUtil = db.UtilizationRequests.filter((u) => u.status === "Menunggu Persetujuan").length;
+
+        document.getElementById("dashKpiGrid").innerHTML = `
+          <div class="kpi-box"><span>Total Arsip Budaya</span><strong>${db.CulturalRecords.length}</strong></div>
+          <div class="kpi-box"><span>Arsip Terverifikasi</span><strong>${verifiedCount}</strong></div>
+          <div class="kpi-box"><span>Menunggu Verifikasi</span><strong>${pendingVerif}</strong></div>
+          <div class="kpi-box"><span>Permohonan Pemanfaatan</span><strong>${db.UtilizationRequests.length} (${pendingUtil} baru)</strong></div>`;
+
+        document.getElementById("dashActivityLogList").innerHTML = db.ActivityLogs.slice(0, 8)
+          .map((l) => `<div class="activity-item"><div>${escapeHtml(l.text)}</div><small class="opacity-65 text-xs">${escapeHtml(l.time)}</small></div>`).join("");
+
+        const bookmarkedItems = db.CulturalRecords.filter((r) => db.bookmarks.includes(r.id));
+        document.getElementById("dashBookmarksGrid").innerHTML = bookmarkedItems.length
+          ? bookmarkedItems.map((b) => `
+              <div class="card-panel p-3.5 sm:p-4">
+                <span class="badge badge-cat">${escapeHtml(b.category)}</span>
+                <h4 class="my-1.5 text-sm sm:text-base font-bold">${escapeHtml(b.name)}</h4>
+                <p class="muted-text text-xs mb-2.5">${escapeHtml(b.province)}</p>
+                <button type="button" class="btn-primary-sm" data-record-id="${escapeHtml(b.id)}">Buka Arsip</button>
+              </div>`).join("")
+          : `<p class="muted-text">Belum ada budaya favorit tersimpan.</p>`;
+
+        document.getElementById("profileDetailsBox").innerHTML = `
+          <div class="mt-3 space-y-2 text-sm">
+            <p><strong>Nama Akun:</strong> ${escapeHtml(user.name)}</p>
+            <p><strong>Peran Keanggotaan:</strong> ${escapeHtml(user.roleLabel)}</p>
+            <p><strong>Organisasi / Komunitas:</strong> ${escapeHtml(user.organization)}</p>
+            <p><strong>Wilayah:</strong> ${escapeHtml(user.region)}</p>
+            <p><strong>Keterangan Peran:</strong> ${escapeHtml(user.bio || "-")}</p>
+          </div>
+          <div class="mt-5"><button type="button" class="btn btn-primary w-full sm:w-auto" id="btnProfileSwitchRole">Ganti Peran Akun</button></div>`;
+
+        renderDashboardCategoryChart();
+      }
+
       function getCategoryCounts() {
-        const counts = {};
-        db.CulturalRecords.forEach((r) => { counts[r.category] = (counts[r.category] || 0) + 1; });
-        return counts;
+        const cats = ["Seni Pertunjukan", "Tradisi Lisan", "Kerajinan Tradisional", "Kuliner", "Pengetahuan Lokal", "Ritual dan Tradisi"];
+        return { labels: cats, counts: cats.map((c) => db.CulturalRecords.filter((r) => r.category === c).length) };
+      }
+
+      function buildDoughnutConfig(labels, counts) {
+        return {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [{
+              data: counts,
+              backgroundColor: ["#173F35", "#286B54", "#C6A15B", "#A65C45", "#4D8B75", "#D9BE82"],
+              borderWidth: 1
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+        };
       }
 
       function renderAboutChart() {
         const canvas = document.getElementById("aboutCategoryChart");
         if (!canvas || typeof Chart === "undefined") return;
-        const counts = getCategoryCounts();
+        const { labels, counts } = getCategoryCounts();
         if (aboutChartInstance) aboutChartInstance.destroy();
-        aboutChartInstance = new Chart(canvas, {
-          type: "doughnut",
-          data: {
-            labels: Object.keys(counts),
-            datasets: [{ data: Object.values(counts), backgroundColor: ["#173F35", "#286B54", "#C6A15B", "#A65C45", "#4D7C6F", "#D9B97A"], borderWidth: 2 }]
-          },
-          options: { responsive: true, plugins: { legend: { position: "bottom" } } }
-        });
+        aboutChartInstance = new Chart(canvas.getContext("2d"), buildDoughnutConfig(labels, counts));
       }
 
-      function renderUserDashboard() {
-        const user = db.currentUser;
-        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setText("dashAvatarInitial", user.name.slice(0, 2).toUpperCase());
-        setText("dashUserName", user.name);
-        setText("dashUserRoleBadge", user.roleLabel);
-        setText("dashWelcomeTitle", `Selamat Datang, ${user.name}`);
+      function renderDashboardCategoryChart() {
+        const canvas = document.getElementById("dashCategoryChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        const { labels, counts } = getCategoryCounts();
+        if (dashChartInstance) dashChartInstance.destroy();
+        dashChartInstance = new Chart(canvas.getContext("2d"), buildDoughnutConfig(labels, counts));
+      }
 
-        const kpiGrid = document.getElementById("dashKpiGrid");
-        if (kpiGrid) {
-          const verified = db.CulturalRecords.filter((r) => r.verificationStatus === "Terverifikasi").length;
-          const pending = db.CulturalRecords.filter((r) => r.verificationStatus === "Menunggu Verifikasi").length;
-          kpiGrid.innerHTML = `
-            <div class="kpi-box"><span>Total Arsip Budaya</span><strong>${db.CulturalRecords.length}</strong></div>
-            <div class="kpi-box"><span>Budaya Terverifikasi</span><strong>${verified}</strong></div>
-            <div class="kpi-box"><span>Menunggu Verifikasi</span><strong>${pending}</strong></div>
-            <div class="kpi-box"><span>Permohonan Pemanfaatan</span><strong>${db.UtilizationRequests.length}</strong></div>`;
-        }
+      // ==================== UTILITIES, SEARCH & MODALS ====================
+      function toggleBookmark(recordId) {
+        const idx = db.bookmarks.indexOf(recordId);
+        if (idx >= 0) { db.bookmarks.splice(idx, 1); addToast("Dihapus dari daftar favorit."); }
+        else { db.bookmarks.push(recordId); addToast("Disimpan ke daftar favorit."); }
+        saveDatabase();
+        renderCurrentRouteView();
+      }
 
-        const logList = document.getElementById("dashActivityLogList");
-        if (logList) {
-          logList.innerHTML = db.ActivityLogs.slice(0, 8).map((log) => `
-            <div class="activity-item"><div>${escapeHtml(log.text)}</div><small class="muted-text">${escapeHtml(log.time)}</small></div>`).join("");
-        }
-
-        const bmGrid = document.getElementById("dashBookmarksGrid");
-        if (bmGrid) {
-          const saved = db.CulturalRecords.filter((r) => db.bookmarks.includes(r.id));
-          bmGrid.innerHTML = saved.length
-            ? saved.map((item) => `
-              <div class="card-panel p-4">
-                <span class="badge badge-cat">${escapeHtml(item.category)}</span>
-                <h4 class="font-bold mt-2 mb-0.5">${escapeHtml(item.name)}</h4>
-                <p class="muted-text mb-3">${escapeHtml(item.province)}</p>
-                <button type="button" class="btn-primary-sm" data-record-id="${escapeHtml(item.id)}">Buka Arsip</button>
-              </div>`).join("")
-            : `<p class="muted-text">Belum ada warisan budaya yang disimpan ke favorit.</p>`;
-        }
-
-        const profBox = document.getElementById("profileDetailsBox");
-        if (profBox) {
-          profBox.innerHTML = `
-            <div class="grid gap-2.5 mt-4 text-sm">
-              <div><strong>Nama Lengkap / Institusi:</strong> ${escapeHtml(user.name)}</div>
-              <div><strong>Peran Aktif:</strong> ${escapeHtml(user.roleLabel)}</div>
-              <div><strong>Organisasi / Komunitas:</strong> ${escapeHtml(user.organization)}</div>
-              <div><strong>Wilayah Fokus:</strong> ${escapeHtml(user.region)}</div>
-              <div><strong>Deskripsi Peran:</strong> ${escapeHtml(user.bio || "Anggota ekosistem pelestarian budaya HeritageCommons.")}</div>
-            </div>`;
-        }
-
-        const dashCanvas = document.getElementById("dashCategoryChart");
-        if (dashCanvas && typeof Chart !== "undefined") {
-          const counts = getCategoryCounts();
-          if (dashChartInstance) dashChartInstance.destroy();
-          dashChartInstance = new Chart(dashCanvas, {
-            type: "bar",
-            data: {
-              labels: Object.keys(counts),
-              datasets: [{ label: "Jumlah Dokumentasi", data: Object.values(counts), backgroundColor: "#286B54", borderRadius: 6 }]
-            },
-            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
-          });
-        }
+      function exportCatalogToCsv() {
+        const headers = ["ID", "Nama Budaya", "Kategori", "Provinsi", "Kabupaten/Kota", "Komunitas Pemilik", "Status Verifikasi", "Tingkat Akses", "Kontributor", "Tanggal"];
+        const rows = db.CulturalRecords.map((r) =>
+          [r.id, r.name, r.category, r.province, r.regency, r.communityName, r.verificationStatus, r.accessLevel, r.contributor, r.dateAdded]
+            .map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")
+        );
+        const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "heritagecommons-katalog-budaya.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        addToast("File CSV katalog budaya berhasil diunduh.");
       }
 
       function renderNotifications() {
         const badge = document.getElementById("notifCountBadge");
         const list = document.getElementById("notificationList");
-        const unread = db.Notifications.filter((n) => !n.read).length;
-        if (badge) { badge.textContent = unread; badge.style.display = unread > 0 ? "inline-flex" : "none"; }
+        const unreadCount = db.Notifications.filter((n) => !n.read).length;
+        if (badge) { badge.textContent = unreadCount; badge.style.display = unreadCount > 0 ? "inline-flex" : "none"; }
         if (list) {
           list.innerHTML = db.Notifications.length
             ? db.Notifications.slice(0, 10).map((n) => `
-              <div class="notif-item ${n.read ? "" : "unread"}"><div>${escapeHtml(n.text)}</div><small>${escapeHtml(n.time)}</small></div>`).join("")
-            : `<div class="p-4 muted-text">Tidak ada notifikasi baru.</div>`;
+                <div class="notif-item ${n.read ? "" : "unread"}">
+                  <div>${escapeHtml(n.text)}</div>
+                  <small>${escapeHtml(n.time)}</small>
+                </div>`).join("")
+            : `<div class="notif-item">Tidak ada notifikasi.</div>`;
         }
       }
 
-      function exportCatalogToCSV() {
-        const headers = ["ID", "Nama Budaya", "Kategori", "Provinsi", "Kabupaten/Kota", "Komunitas", "Status Verifikasi", "Tingkat Akses", "Tanggal"];
-        const rows = db.CulturalRecords.map((r) => [
-          r.id, r.name, r.category, r.province, r.regency, r.communityName, r.verificationStatus, r.accessLevel, r.dateAdded
-        ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
-        const link = document.createElement("a");
-        link.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n"));
-        link.download = `heritagecommons-katalog-${nowFormatted().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        addToast("Berkas CSV katalog budaya berhasil diunduh.");
+      function handleGlobalSearch(query) {
+        const drop = document.getElementById("globalSearchDropdown");
+        if (!drop) return;
+        const q = query.trim().toLowerCase();
+        if (!q) { drop.classList.add("hidden"); drop.innerHTML = ""; return; }
+        const matches = db.CulturalRecords.filter((r) =>
+          r.name.toLowerCase().includes(q) || r.province.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+        ).slice(0, 6);
+        drop.innerHTML = matches.length
+          ? matches.map((m) => `
+              <div class="search-drop-item" data-record-id="${escapeHtml(m.id)}">
+                <div><strong class="text-sm">${escapeHtml(m.name)}</strong><br/><small class="muted-text">${escapeHtml(m.regency)}, ${escapeHtml(m.province)}</small></div>
+                <span class="badge badge-cat">${escapeHtml(m.category)}</span>
+              </div>`).join("")
+          : `<div class="search-drop-item"><span class="muted-text">Tidak ditemukan hasil untuk "${escapeHtml(query)}"</span></div>`;
+        drop.classList.remove("hidden");
+      }
+
+      function applyTheme(theme) {
+        const mode = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", mode);
+        document.documentElement.classList.toggle("dark", mode === "dark");
+        localStorage.setItem("HeritageCommons_Theme", mode);
+        document.querySelectorAll(".theme-icon").forEach((icon) => {
+          icon.textContent = mode === "dark" ? "☀" : "◐";
+        });
+        if (currentRoute === "tentang") renderAboutChart();
+        if (currentRoute === "dashboard") renderDashboardCategoryChart();
       }
 
       function openModal(modalId, titleText = null, bodyHtml = null) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
-        if (titleText && modalId === "actionModal") document.getElementById("actionModalTitle").textContent = titleText;
-        if (bodyHtml && modalId === "actionModal") document.getElementById("actionModalBody").innerHTML = bodyHtml;
+        if (titleText !== null) { const tEl = modal.querySelector(".modal-header h3"); if (tEl) tEl.textContent = titleText; }
+        if (bodyHtml !== null) { const bEl = modal.querySelector(".modal-body"); if (bEl) bEl.innerHTML = bodyHtml; }
         modal.classList.remove("hidden");
       }
 
@@ -3750,44 +4297,53 @@
       }
 
       function bindEvents() {
-        document.querySelectorAll(".lang-btn").forEach((btn) => {
-          btn.addEventListener("click", () => { applyLanguage(btn.dataset.lang); updateAuthUI(); });
-        });
+        window.addEventListener("scroll", syncNavbarOnScroll, { passive: true });
+        window.addEventListener("resize", syncNavbarOnScroll, { passive: true });
 
         document.addEventListener("click", (e) => {
           const routeEl = e.target.closest("[data-route]");
           if (routeEl) {
             e.preventDefault();
-            showLoadingBrief(() => navigateTo(routeEl.dataset.route, { subtab: routeEl.dataset.subtabJump || null }));
+            const targetRoute = routeEl.dataset.route;
+            const subtab = routeEl.dataset.subtab;
+            showLoadingBrief(() => navigateTo(targetRoute, { subtab }));
             return;
           }
 
-          const wsBtn = e.target.closest("[data-wspanel]");
-          if (wsBtn) { switchWorkspacePanel(wsBtn.dataset.wspanel); return; }
+          const jumpMapBtn = e.target.closest("[data-jump-map]");
+          if (jumpMapBtn) {
+            const recId = jumpMapBtn.dataset.jumpMap;
+            if (currentRoute !== "jelajahi") {
+              showLoadingBrief(() => {
+                navigateTo("jelajahi");
+                setTimeout(() => {
+                  focusHeritageMarker(recId);
+                  document.getElementById("heritageMapSection")?.scrollIntoView({ behavior: "smooth" });
+                }, 260);
+              });
+            } else {
+              focusHeritageMarker(recId);
+              document.getElementById("heritageMapSection")?.scrollIntoView({ behavior: "smooth" });
+            }
+            return;
+          }
 
-          const detailBtn = e.target.closest("[data-record-id]");
-          if (detailBtn && !detailBtn.dataset.verifAction && !["btnRequestAccessModal", "btnRequestAccessModalBottom", "btnJumpUtilization"].includes(detailBtn.id)) {
-            showLoadingBrief(() => navigateTo("detail", { recordId: detailBtn.dataset.recordId }));
+          const focusMarkerChip = e.target.closest("[data-focus-marker]");
+          if (focusMarkerChip) {
+            focusHeritageMarker(focusMarkerChip.dataset.focusMarker);
+            return;
+          }
+
+          const recBtn = e.target.closest("[data-record-id]");
+          if (recBtn && !recBtn.dataset.verifAction) {
+            document.getElementById("globalSearchDropdown")?.classList.add("hidden");
+            closeModal("actionModal");
+            showLoadingBrief(() => navigateTo("detail", { recordId: recBtn.dataset.recordId }));
             return;
           }
 
           const bmBtn = e.target.closest("[data-bookmark-id]");
-          if (bmBtn) {
-            const id = bmBtn.dataset.bookmarkId;
-            const idx = db.bookmarks.indexOf(id);
-            if (idx >= 0) { db.bookmarks.splice(idx, 1); addToast("Dihapus dari daftar favorit."); }
-            else { db.bookmarks.push(id); addToast("Disimpan ke daftar favorit."); }
-            saveDatabase();
-            if (currentRoute === "dashboard") { renderWorkspaceExplore(); renderUserDashboard(); }
-            else renderCurrentRouteView();
-            return;
-          }
-
-          const roleBtn = e.target.closest("[data-login-role]");
-          if (roleBtn) { loginAsRole(roleBtn.dataset.loginRole); return; }
-
-          const subtabBtn = e.target.closest("[data-subtab]");
-          if (subtabBtn) { activateSubtab(subtabBtn.dataset.subtab); return; }
+          if (bmBtn) { toggleBookmark(bmBtn.dataset.bookmarkId); return; }
 
           const verifBtn = e.target.closest("[data-verif-action]");
           if (verifBtn) { handleVerificationAction(verifBtn.dataset.recordId, verifBtn.dataset.verifAction); return; }
@@ -3795,89 +4351,49 @@
           const utilDecBtn = e.target.closest("[data-util-decision]");
           if (utilDecBtn) { handleUtilizationDecision(utilDecBtn.dataset.utilId, utilDecBtn.dataset.utilDecision); return; }
 
-          const modOpenBtn = e.target.closest("[data-open-module]");
-          if (modOpenBtn) {
-            const mod = db.LearningMaterials.find((m) => m.id === modOpenBtn.dataset.openModule);
-            if (mod) {
-              openModal("actionModal", mod.title, `
-                <span class="badge badge-cat mb-3">${escapeHtml(mod.category)} • ${escapeHtml(mod.duration)}</span>
-                <p class="leading-relaxed mb-5">${escapeHtml(mod.content)}</p>
-                <button type="button" class="btn btn-primary" data-toggle-module="${escapeHtml(mod.id)}" data-close-modal="actionModal">Tandai Modul Selesai Dipelajari</button>`);
-            }
-            return;
-          }
+          const openModBtn = e.target.closest("[data-open-module]");
+          if (openModBtn) { openLearningModuleModal(openModBtn.dataset.openModule); return; }
 
-          const modToggleBtn = e.target.closest("[data-toggle-module]");
-          if (modToggleBtn) {
-            const mId = modToggleBtn.dataset.toggleModule;
-            const idx = db.completedModules.indexOf(mId);
-            if (idx >= 0) { db.completedModules.splice(idx, 1); addToast("Status selesai modul dibatalkan."); }
-            else { db.completedModules.push(mId); addToast("Selamat! Modul berhasil ditandai selesai."); }
-            saveDatabase();
-            if (currentRoute === "dashboard") renderWorkspaceLearning();
-            else renderLearningPage();
-          }
+          const togModBtn = e.target.closest("[data-toggle-module]");
+          if (togModBtn) { toggleCompleteModule(togModBtn.dataset.toggleModule); return; }
 
           const closeBtn = e.target.closest("[data-close-modal]");
           if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
 
-          if (["btnRequestAccessModal", "btnRequestAccessModalBottom"].includes(e.target.id)) {
-            openAccessRequestModal(e.target.dataset.recordId);
-            return;
+          if (e.target.classList.contains("modal-backdrop")) e.target.classList.add("hidden");
+
+          const notifPanel = document.getElementById("notificationPanel");
+          const notifBtn = document.getElementById("btnNotifToggle");
+          if (notifPanel && !notifPanel.classList.contains("hidden") && !notifPanel.contains(e.target) && !notifBtn?.contains(e.target)) {
+            notifPanel.classList.add("hidden");
           }
-          if (e.target.id === "btnJumpUtilization") {
-            const recId = e.target.dataset.recordId;
-            if (db.currentUser.role !== "visitor") {
-              navigateTo("dashboard");
-              switchWorkspacePanel("ws-pemanfaatan");
-              openWorkspaceNewUtilModal();
-            } else {
-              navigateTo("komunitas", { subtab: "tab-pemanfaatan" });
-              const sel = document.getElementById("utilRecordId");
-              if (sel && recId) sel.value = recId;
-            }
-            return;
-          }
-          if (e.target.id === "btnShareRecord") { addToast(`Tautan arsip "${e.target.dataset.name}" disalin ke papan klip.`); return; }
-          if (e.target.id === "btnQuickSwitchCommunity") { openModal("authModal"); return; }
-          if (e.target.id === "btnViewAccessHistory") {
-            const logs = db.AccessPermissions.flatMap((p) => (p.history || []).map((h) => `<li><strong>${escapeHtml(p.recordName)}:</strong> ${escapeHtml(h)}</li>`)).join("");
-            openModal("actionModal", "Riwayat Perubahan Izin Akses", `<ul class="check-list">${logs || "<li>Belum ada riwayat perubahan.</li>"}</ul>`);
+
+          const searchDrop = document.getElementById("globalSearchDropdown");
+          if (searchDrop && !searchDrop.classList.contains("hidden") && !e.target.closest(".global-search-wrap")) {
+            searchDrop.classList.add("hidden");
           }
         });
 
         document.addEventListener("change", (e) => {
-          if (e.target.classList.contains("access-level-select")) {
-            handleAccessLevelChange(e.target.dataset.permId, e.target.value);
-          }
+          const accSelect = e.target.closest(".access-level-select");
+          if (accSelect) handleAccessLevelChange(accSelect.dataset.permId, accSelect.value);
         });
 
-        ["btnOpenLogin", "btnOpenRegister", "btnSwitchAccountDash"].forEach((id) => {
-          document.getElementById(id)?.addEventListener("click", () => openModal("authModal"));
-        });
-        document.getElementById("btnLogoutDash")?.addEventListener("click", () => loginAsRole("visitor"));
-        document.getElementById("btnOpenWsNewDoc")?.addEventListener("click", openWorkspaceNewDocModal);
-        document.getElementById("btnOpenWsNewUtil")?.addEventListener("click", openWorkspaceNewUtilModal);
-
-        ["btnWsExportCsv", "btnExportCsvCatalog", "btnExportCsvDash"].forEach((id) => {
-          document.getElementById(id)?.addEventListener("click", exportCatalogToCSV);
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyLanguage(btn.dataset.lang);
+            renderCurrentRouteView();
+          });
         });
 
         document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
-          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", next);
-          localStorage.setItem("HeritageCommons_Theme", next);
-        });
-
-        document.getElementById("btnHamburger")?.addEventListener("click", () => {
-          const nav = document.getElementById("navLinks");
-          const btn = document.getElementById("btnHamburger");
-          const isOpen = nav.classList.toggle("open");
-          btn.setAttribute("aria-expanded", String(isOpen));
+          const cur = document.documentElement.getAttribute("data-theme") || "light";
+          applyTheme(cur === "dark" ? "light" : "dark");
         });
 
         document.getElementById("btnNotifToggle")?.addEventListener("click", (e) => {
           e.stopPropagation();
+          syncNavbarOnScroll();
           document.getElementById("notificationPanel")?.classList.toggle("hidden");
         });
 
@@ -3887,52 +4403,36 @@
           renderNotifications();
         });
 
-        const gSearch = document.getElementById("globalSearchInput");
-        const gDrop = document.getElementById("globalSearchDropdown");
-        if (gSearch && gDrop) {
-          gSearch.addEventListener("input", () => {
-            const q = gSearch.value.trim().toLowerCase();
-            if (!q) { gDrop.classList.add("hidden"); return; }
-            const matches = db.CulturalRecords.filter((r) =>
-              r.name.toLowerCase().includes(q) || r.province.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
-            ).slice(0, 6);
-            gDrop.innerHTML = matches.length
-              ? matches.map((m) => `
-                <div class="search-drop-item" data-record-id="${escapeHtml(m.id)}">
-                  <div>
-                    <strong>${escapeHtml(m.name)}</strong>
-                    <div class="text-xs text-[#4F625B] dark:text-[#B9C8C2]">${escapeHtml(m.province)} • ${escapeHtml(m.category)}</div>
-                  </div>
-                  <span class="badge ${getAccessBadgeClass(m.accessLevel)}">${escapeHtml(m.accessLevel)}</span>
-                </div>`).join("")
-              : `<div class="p-3 muted-text">Tidak ada hasil untuk "${escapeHtml(q)}"</div>`;
-            gDrop.classList.remove("hidden");
+        document.getElementById("btnOpenLogin")?.addEventListener("click", () => openModal("authModal"));
+        document.getElementById("btnOpenRegister")?.addEventListener("click", () => openModal("authModal"));
+        document.querySelectorAll(".mobile-open-login, .mobile-open-register").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("navLinks")?.classList.remove("open");
+            openModal("authModal");
           });
-
-          document.addEventListener("click", (e) => {
-            if (!e.target.closest(".global-search-wrap")) gDrop.classList.add("hidden");
-            if (!e.target.closest("#notificationPanel") && !e.target.closest("#btnNotifToggle")) {
-              document.getElementById("notificationPanel")?.classList.add("hidden");
-            }
-          });
-        }
-
-        document.getElementById("homeCategoryPills")?.addEventListener("click", (e) => {
-          const pill = e.target.closest(".cat-pill");
-          if (!pill) return;
-          document.querySelectorAll("#homeCategoryPills .cat-pill").forEach((p) => p.classList.remove("active"));
-          pill.classList.add("active");
-          homeSelectedCategory = pill.dataset.cat;
-          renderHomeFeatured();
+        });
+        document.querySelectorAll("[data-login-role]").forEach((card) => {
+          card.addEventListener("click", () => loginAsRole(card.dataset.loginRole));
         });
 
-        document.getElementById("learningCategoryPills")?.addEventListener("click", (e) => {
-          const pill = e.target.closest(".cat-pill");
-          if (!pill) return;
-          document.querySelectorAll("#learningCategoryPills .cat-pill").forEach((p) => p.classList.remove("active"));
-          pill.classList.add("active");
-          learningSelectedCategory = pill.dataset.lcat;
-          renderLearningPage();
+        document.getElementById("btnHamburger")?.addEventListener("click", (e) => {
+          const nav = document.getElementById("navLinks");
+          const isOpen = nav?.classList.toggle("open");
+          syncNavbarOnScroll();
+          e.currentTarget.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+
+        const searchInput = document.getElementById("globalSearchInput");
+        searchInput?.addEventListener("input", (e) => handleGlobalSearch(e.target.value));
+        searchInput?.addEventListener("focus", (e) => handleGlobalSearch(e.target.value));
+
+        document.querySelectorAll("#homeCategoryPills .cat-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            document.querySelectorAll("#homeCategoryPills .cat-pill").forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            homeSelectedCategory = pill.dataset.cat;
+            renderHomeFeatured();
+          });
         });
 
         ["catalogSearch", "filterProvince", "filterCategory", "filterAccess", "sortCatalog"].forEach((id) => {
@@ -3940,38 +4440,119 @@
           document.getElementById(id)?.addEventListener("change", renderCatalog);
         });
 
-        const wsFilterMap = {
-          wsExplore: [["wsExploreSearch", "wsExploreCategory", "wsExploreAccess"], renderWorkspaceExplore],
-          wsDoc: [["wsDocSearch", "wsDocStatusFilter"], renderWorkspaceDocumentation],
-          wsVerif: [["wsVerifSearch", "wsVerifStatusSelect"], renderWorkspaceVerification],
-          wsUtil: [["wsUtilSearch", "wsUtilStatusFilter"], renderWorkspaceUtilization],
-          wsLearn: [["wsLearnSearch", "wsLearnCategoryFilter"], renderWorkspaceLearning]
-        };
-        Object.values(wsFilterMap).forEach(([ids, fn]) => {
-          ids.forEach((id) => {
-            document.getElementById(id)?.addEventListener("input", fn);
-            document.getElementById(id)?.addEventListener("change", fn);
+        document.getElementById("btnExportCsvCatalog")?.addEventListener("click", exportCatalogToCsv);
+        document.getElementById("btnToggleGpsTrack")?.addEventListener("click", toggleRealtimeGpsTracking);
+        document.getElementById("btnCenterUserGps")?.addEventListener("click", () => {
+          if (currentUserPos && gMap) {
+            gMap.panTo(currentUserPos);
+            gMap.setZoom(13);
+          } else {
+            addToast("Lokasi GPS Anda belum terdeteksi.", true);
+          }
+        });
+        document.getElementById("btnFitAllMarkers")?.addEventListener("click", fitAllHeritageMarkers);
+
+        document.getElementById("detailContentContainer")?.addEventListener("click", (e) => {
+          if (e.target.closest("#btnRequestAccessModal") || e.target.closest("#btnRequestAccessModalBottom")) {
+            const recId = (e.target.closest("[data-record-id]") || {}).dataset?.recordId || selectedDetailId;
+            openAccessRequestModal(recId);
+          }
+          if (e.target.closest("#btnJumpUtilization")) {
+            navigateTo("komunitas", { subtab: "tab-pemanfaatan" });
+          }
+          const shareBtn = e.target.closest("#btnShareRecord");
+          if (shareBtn) {
+            navigator.clipboard?.writeText(window.location.href).catch(() => {});
+            addToast(`Tautan arsip '${shareBtn.dataset.name}' siap dibagikan.`);
+          }
+        });
+
+        document.getElementById("documentationForm")?.addEventListener("submit", handleDocumentationSubmit);
+
+        document.querySelectorAll(".subtab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => activateSubtab(btn.dataset.subtab));
+        });
+        document.getElementById("filterVerifStatus")?.addEventListener("change", renderVerificationDashboard);
+        document.getElementById("verifRoleNotice")?.addEventListener("click", (e) => {
+          if (e.target.closest("#btnQuickSwitchCommunity")) loginAsRole("community");
+        });
+        document.getElementById("utilizationForm")?.addEventListener("submit", handleUtilizationSubmit);
+
+        document.getElementById("btnViewAccessHistory")?.addEventListener("click", () => {
+          const rows = db.AccessPermissions.map((p) => `
+            <div class="mb-3.5 pb-2.5 border-b border-black/10 dark:border-white/10">
+              <strong class="text-sm">${escapeHtml(p.recordName)}</strong> <span class="badge ${getAccessBadgeClass(p.accessLevel)}">${escapeHtml(p.accessLevel)}</span>
+              <ul class="mt-1.5 pl-4 list-disc text-xs sm:text-[0.83rem] text-[#4F625B] dark:text-[#B9C8C2]">
+                ${(p.history || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+              </ul>
+            </div>`).join("");
+          openModal("actionModal", "Riwayat Perubahan Tingkat Akses Komunitas", rows);
+        });
+
+        document.querySelectorAll("#learningCategoryPills .cat-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            document.querySelectorAll("#learningCategoryPills .cat-pill").forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            learningSelectedCategory = pill.dataset.lcat;
+            renderLearningPage();
           });
         });
 
-        document.getElementById("filterVerifStatus")?.addEventListener("change", renderVerificationDashboard);
-        document.getElementById("documentationForm")?.addEventListener("submit", handleDocumentationSubmit);
-        document.getElementById("utilizationForm")?.addEventListener("submit", handleUtilizationSubmit);
+        document.querySelectorAll("#dashSidebarNav .dash-nav-item[data-wspanel]").forEach((btn) => {
+          btn.addEventListener("click", () => switchWorkspacePanel(btn.dataset.wspanel));
+        });
+        document.getElementById("btnSwitchAccountDash")?.addEventListener("click", () => openModal("authModal"));
+        document.getElementById("profileDetailsBox")?.addEventListener("click", (e) => {
+          if (e.target.closest("#btnProfileSwitchRole")) openModal("authModal");
+        });
+        document.getElementById("btnExportCsvDash")?.addEventListener("click", exportCatalogToCsv);
+        document.getElementById("btnWsExportCsv")?.addEventListener("click", exportCatalogToCsv);
+        document.getElementById("btnLogoutDash")?.addEventListener("click", () => {
+          if (gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+          }
+          loginAsRole("visitor");
+        });
+
+        ["wsExploreSearch", "wsExploreCategory", "wsExploreAccess"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", renderWorkspaceExplore);
+          document.getElementById(id)?.addEventListener("change", renderWorkspaceExplore);
+        });
+        document.getElementById("btnOpenWsNewDoc")?.addEventListener("click", openWorkspaceNewDocModal);
+        ["wsDocSearch", "wsDocStatusFilter"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", renderWorkspaceDocumentation);
+          document.getElementById(id)?.addEventListener("change", renderWorkspaceDocumentation);
+        });
+        ["wsVerifSearch", "wsVerifStatusSelect"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", renderWorkspaceVerification);
+          document.getElementById(id)?.addEventListener("change", renderWorkspaceVerification);
+        });
+        document.getElementById("btnOpenWsNewUtil")?.addEventListener("click", openWorkspaceNewUtilModal);
+        ["wsUtilSearch", "wsUtilStatusFilter"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", renderWorkspaceUtilization);
+          document.getElementById(id)?.addEventListener("change", renderWorkspaceUtilization);
+        });
+        ["wsLearnSearch", "wsLearnCategoryFilter"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", renderWorkspaceLearning);
+          document.getElementById(id)?.addEventListener("change", renderWorkspaceLearning);
+        });
       }
 
-      function init() {
-        const savedTheme = localStorage.getItem("HeritageCommons_Theme");
-        if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      document.addEventListener("DOMContentLoaded", () => {
+        applyTheme(localStorage.getItem("HeritageCommons_Theme") || "light");
         applyLanguage(currentLang);
+        syncNavbarOnScroll();
         updateAuthUI();
         renderNotifications();
-        renderHomeFeatured();
         initAnimatedStats();
         bindEvents();
-      }
-
-      document.addEventListener("DOMContentLoaded", init);
+        navigateTo("beranda");
+      });
     })();
   </script>
+
+  <!-- Ganti YOUR_GOOGLE_MAPS_API_KEY dengan API Key Google Maps JavaScript API Anda -->
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=onGoogleMapsApiLoaded"></script>
 </body>
 </html>
